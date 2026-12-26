@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حسابکەری نرخی ئاڵتوون</title>
+    <meta name="description" content="احسب سعر الذهب حسب سعر الأونصة والعيار والوزن، مع حفظ حساباتك ومراجعتها.">
+    <meta name="theme-color" content="#0B0D10">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Gold Price Calculator">
+    <meta property="og:description" content="Calculate gold prices by ounce, karat, and weight.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B0D10'/%3E%3Cpath d='M25 25h50l17 25-42 43L8 50z' fill='%23D4AF37'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+    <!-- Google Fonts: Vazirmatn for crisp Kurdish typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom luxury styling and glassmorphism */
+        body {
+            background-color: #0B0D10;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 90%, rgba(170, 128, 42, 0.06) 0%, transparent 45%);
+            color: #F3F4F6;
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(20, 23, 29, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.16);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA802A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #D4AF37 0%, #AA802A 100%);
+        }
+
+        .gold-gradient-bg:hover {
+            background: linear-gradient(135deg, #E2C04D 0%, #B88D33 100%);
+        }
+
+        .karat-btn.active {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(170, 128, 42, 0.12) 100%);
+            border-color: #D4AF37;
+            color: #F3E5AB;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.18);
+        }
+
+        /* Remove number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0D10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2C313C;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        .developer-credit {
+            direction: ltr;
+            background: rgba(20, 23, 29, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .language-switcher button.active {
+            color: #F3E5AB;
+            border-color: rgba(212, 175, 55, 0.55);
+            background: rgba(212, 175, 55, 0.12);
+        }
+
+        :focus-visible {
+            outline: 2px solid #F3E5AB;
+            outline-offset: 3px;
+        }
+
+        @media print {
+            @page { margin: 18mm; }
+            body { background: white !important; color: #111 !important; padding: 0 !important; }
+            body > :not(#printReport) { display: none !important; }
+            #printReport {
+                display: block !important;
+                color: #111 !important;
+                background: white !important;
+                font: 12pt/1.7 'Vazirmatn', sans-serif;
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                user-select: text;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-gold-light pb-28 sm:pb-20">
+
+    <pre id="printReport" class="hidden" aria-hidden="true" dir="auto"></pre>
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast" role="status" aria-live="polite" aria-hidden="true" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
+        <div class="bg-surface border border-gold/40 text-gold-light px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+            <svg class="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
+        
+        <!-- Header -->
+        <header class="relative text-center mb-10">
+            <div class="language-switcher no-print absolute top-0 right-0 flex items-center gap-1 rounded-xl border border-white/10 bg-obsidian/70 p-1" role="group" aria-label="Language selector">
+                <button type="button" data-lang="ku" class="active rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-semibold text-gray-400 transition-all" aria-label="Kurdish" aria-pressed="true">KU</button>
+                <button type="button" data-lang="ar" class="rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-semibold text-gray-400 transition-all" aria-label="Arabic" aria-pressed="false">AR</button>
+                <button type="button" data-lang="en" class="rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-semibold text-gray-400 transition-all" aria-label="English" aria-pressed="false">EN</button>
+            </div>
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-charcoal border border-gold/30 shadow-lg shadow-gold/10 mb-4">
+                <!-- Elegant Gold Bar / Diamond SVG Icon -->
+                <svg class="w-8 h-8 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 3h12l4 6-10 13L2 9l4-6z" fill="rgba(212, 175, 55, 0.15)"></path>
+                    <path d="M11 3L8 9l4 13 4-13-3-6"></path>
+                    <path d="M2 9h20"></path>
+                </svg>
+            </div>
+            <h1 id="pageTitle" class="text-3xl sm:text-4xl font-bold gold-gradient-text tracking-tight mb-2" data-i18n="title">
+                حسابکەری نرخی ئاڵتوون
+            </h1>
+            <p class="text-gray-400 text-sm sm:text-base font-light" data-i18n="subtitle">
+                بەپێی نرخی ڕۆژانەی ئۆنسە و عەیارە بە وردترین شێواز
+            </p>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left/Start Column: Input Form -->
+            <section class="lg:col-span-7 glass-card rounded-2xl p-6 sm:p-7">
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-white/5">
+                    <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-gold"></span>
+                        <span data-i18n="purchaseInfo">زانیارییەکانی کڕین</span>
+                    </h2>
+                    <span class="text-xs text-gray-500 bg-obsidian/70 px-3 py-1 rounded-full border border-white/5" dir="ltr">1 oz = 31.1035 g</span>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Ounce Price Input -->
+                    <div>
+                        <label for="ouncePrice" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="ouncePrice">
+                            نرخی ئۆنسەی ئەمڕۆ (بە دۆلار - $)
+                        </label>
+                        <div class="relative">
+                            <span id="ounceUnit" class="absolute right-4 top-1/2 -translate-y-1/2 text-gold font-semibold text-lg">$</span>
+                            <input 
+                                type="number" 
+                                id="ouncePrice" 
+                                step="any" 
+                                min="0"
+                                dir="ltr"
+                                placeholder="3750"
+                                class="w-full bg-obsidian/80 border border-white/10 focus:border-gold focus:ring-1 focus:ring-gold rounded-xl py-3.5 pr-10 pl-4 text-white text-lg font-semibold outline-none transition-all text-left"
+                            >
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1.5">
+                            <span data-i18n="ounceHint">نرخی ئۆنسە بەپێی ڕۆژەکە دەگۆڕێت، دەتوانیت دەستکاری بکەیت.</span>
+                            <span class="text-gold-light/70" dir="ltr" data-i18n="standardOunce">· Standard price: $3750</span>
+                        </p>
+                    </div>
+
+                    <!-- Karat Selection Buttons -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2.5" data-i18n="goldKarat">
+                            عەیارەی ئاڵتوون
+                        </label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="karatSelector">
+                            <button type="button" data-karat="18" data-factor="0.750" class="karat-btn active border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
+                                <div class="text-base font-bold" data-karat-label="18">عەیارە ١٨</div>
+                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">0.750</div>
+                            </button>
+                            <button type="button" data-karat="21" data-factor="0.875" class="karat-btn border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
+                                <div class="text-base font-bold" data-karat-label="21">عەیارە ٢١</div>
+                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">0.875</div>
+                            </button>
+                            <button type="button" data-karat="22" data-factor="0.916" class="karat-btn border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
+                                <div class="text-base font-bold" data-karat-label="22">عەیارە ٢٢</div>
+                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">0.916</div>
+                            </button>
+                            <button type="button" data-karat="24" data-factor="1.000" class="karat-btn border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
+                                <div class="text-base font-bold" data-karat-label="24">عەیارە ٢٤</div>
+                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">1.000</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Weight in Grams Input -->
+                    <div>
+                        <label for="goldWeight" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="goldWeight">
+                            کێشی ئاڵتوون (بە گرام)
+                        </label>
+                        <div class="relative">
+                            <span id="weightUnit" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium" data-i18n="grams">گرام</span>
+                            <input 
+                                type="number" 
+                                id="goldWeight" 
+                                step="any" 
+                                min="0"
+                                dir="ltr"
+                                placeholder="19"
+                                class="w-full bg-obsidian/80 border border-white/10 focus:border-gold focus:ring-1 focus:ring-gold rounded-xl py-3.5 pr-16 pl-4 text-white text-lg font-semibold outline-none transition-all text-left"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Optional Workmanship Fee Toggle & Input -->
+                    <div class="pt-2 border-t border-white/5">
+                        <div class="flex items-center justify-between">
+                            <label for="toggleWorkmanship" class="flex items-center gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" id="toggleWorkmanship" class="w-4 h-4 rounded border-white/20 bg-obsidian text-gold focus:ring-gold accent-[#D4AF37]">
+                                <span class="text-sm text-gray-300" data-i18n="workmanship">زیادکردنی حەقدەست / مەسروفات (بۆ هەر گرامێک)</span>
+                            </label>
+                            <span class="text-xs text-gray-500" data-i18n="optional">ئارەزوومەندانە</span>
+                        </div>
+                        <div id="workmanshipContainer" class="hidden mt-3 transition-all">
+                            <div class="relative">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gold font-medium text-sm">$ / g</span>
+                                <label for="workmanshipFee" class="sr-only" data-i18n="feePerGram">Workmanship fee per gram</label>
+                                <input 
+                                    type="number" 
+                                    id="workmanshipFee" 
+                                    step="any" 
+                                    min="0"
+                                    dir="ltr"
+                                    placeholder="0"
+                                    class="w-full bg-obsidian/80 border border-white/10 focus:border-gold focus:ring-1 focus:ring-gold rounded-xl py-3 pr-14 pl-4 text-white text-base font-medium outline-none transition-all text-left"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right/End Column: Live Result Card -->
+            <section class="lg:col-span-5 glass-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+                <!-- Decorative subtle glow -->
+                <div class="absolute -top-16 -left-16 w-36 h-36 bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div>
+                    <div class="text-center mb-6">
+                        <span class="text-xs font-medium text-gold-light/80 bg-gold/10 border border-gold/25 px-3 py-1 rounded-full">
+                            <span data-i18n="quickResult">ئەنجامی خێرا</span>
+                        </span>
+                        <h3 class="text-sm text-gray-400 mt-4 mb-1" data-i18n="totalGoldPrice">نرخی کۆی گشتی ئاڵتوونەکە</h3>
+                        <div id="totalPriceDisplay" dir="ltr" class="select-text text-4xl sm:text-5xl font-extrabold gold-gradient-text tracking-tight py-1 font-mono">
+                            —
+                        </div>
+                    </div>
+
+                    <!-- Secondary Breakdown Badges -->
+                    <div class="space-y-2.5 mb-6">
+                        <div class="flex items-center justify-between bg-obsidian/60 border border-white/5 rounded-xl px-4 py-3">
+                            <span class="text-xs text-gray-400" data-i18n="pureGram">نرخی ١ گرام ئاڵتوونی ساف (٢٤)</span>
+                            <span id="pureGramDisplay" dir="ltr" class="select-text text-sm font-semibold text-gray-200 font-mono">—</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-obsidian/60 border border-gold/20 rounded-xl px-4 py-3">
+                            <span id="selectedKaratLabel" class="text-xs text-gold-light/90">نرخی ١ گرام (عەیارە ١٨)</span>
+                            <span id="karatGramDisplay" dir="ltr" class="select-text text-sm font-bold text-gold-light font-mono">—</span>
+                        </div>
+                        <div id="workmanshipSummaryRow" class="hidden flex items-center justify-between bg-obsidian/60 border border-white/5 rounded-xl px-4 py-3">
+                            <span class="text-xs text-gray-400" data-i18n="totalWorkmanship">کۆی گشتی حەقدەست</span>
+                            <span id="totalWorkmanshipDisplay" dir="ltr" class="select-text text-sm font-semibold text-amber-300 font-mono">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Formula Breakdown Box -->
+                    <div class="bg-obsidian/90 border border-white/10 rounded-xl p-4 mb-6">
+                        <div class="text-[11px] text-gray-400 mb-1.5 font-medium" data-i18n="calculationFormula">هاوکێشەی حسابکردن:</div>
+                        <div id="formulaDisplay" dir="ltr" class="select-text text-xs sm:text-sm font-mono text-gold-light/90 break-words leading-relaxed text-left">
+                            —
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button id="saveBtn" type="button" class="no-print flex-1 gold-gradient-bg text-obsidian font-bold py-3.5 px-5 rounded-xl shadow-lg shadow-gold/15 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span id="saveButtonLabel" data-i18n="saveToList">پاشەکەوتکردن لە لیست</span>
+                    </button>
+                    <button id="resetBtn" type="button" class="no-print bg-surface hover:bg-white/10 text-gray-300 border border-white/10 font-medium py-3.5 px-4 rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.5 9A8 8 0 0118.7 5.7L20 7M18.5 15A8 8 0 015.3 18.3L4 17"></path>
+                        </svg>
+                        <span data-i18n="reset">نوێکردنەوە</span>
+                    </button>
+                </div>
+                <div class="mt-3 flex items-center justify-between gap-3">
+                    <p id="editingStatus" class="hidden text-xs text-gold-light" role="status" data-i18n="editingCalculation">Editing a saved calculation</p>
+                    <button id="cancelEditBtn" type="button" class="no-print hidden rounded-lg border border-white/10 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5" data-i18n="cancelEdit">Cancel edit</button>
+                </div>
+            </section>
+        </div>
+
+        <section class="glass-card mt-6 rounded-2xl p-6 sm:p-7" aria-labelledby="savedHeading">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 id="savedHeading" class="text-lg font-semibold text-white" data-i18n="savedCalculations">Saved Calculations</h2>
+                    <p class="mt-1 text-xs text-gray-500" data-i18n="manualPriceNote">Gold ounce price is entered manually; verify the current market price before calculating.</p>
+                </div>
+                <div class="no-print flex flex-wrap gap-2">
+                    <button id="copyBtn" type="button" class="rounded-lg border border-white/10 bg-obsidian/60 px-3 py-2 text-xs text-gray-300 transition hover:border-gold/40" data-i18n="copyResult">Copy full result</button>
+                    <button id="shareBtn" type="button" class="rounded-lg border border-white/10 bg-obsidian/60 px-3 py-2 text-xs text-gray-300 transition hover:border-gold/40" data-i18n="shareResult">Share</button>
+                    <button id="printBtn" type="button" class="rounded-lg border border-white/10 bg-obsidian/60 px-3 py-2 text-xs text-gray-300 transition hover:border-gold/40" data-i18n="savePdf">Save as PDF</button>
+                    <button id="exportBtn" type="button" class="rounded-lg border border-white/10 bg-obsidian/60 px-3 py-2 text-xs text-gray-300 transition hover:border-gold/40" data-i18n="export">Export</button>
+                    <button id="clearSavedBtn" type="button" class="hidden rounded-lg border border-red-400/20 bg-red-500/10 px-3 py-2 text-xs text-red-200 transition hover:bg-red-500/20" data-i18n="clearAll">Clear all</button>
+                </div>
+            </div>
+            <p class="no-print mb-4 text-xs text-gray-500" data-i18n="pdfHint">The PDF button opens your print dialog; choose “Save as PDF”.</p>
+            <p id="validationMessage" class="mb-4 hidden text-sm text-red-300" role="alert"></p>
+            <div id="savedList" class="space-y-3" aria-live="polite"></div>
+        </section>
+    </div>
+
+    <footer class="pointer-events-none fixed bottom-3 left-1/2 z-40 -translate-x-1/2 sm:bottom-4">
+        <div class="developer-credit inline-flex items-center gap-2 rounded-full border border-gold/20 px-4 py-2 text-[11px] text-gray-400 sm:text-xs">
+            <span>Developed by</span>
+            <span class="font-semibold tracking-wide gold-gradient-text">Hiload System</span>
+        </div>
+    </footer>
+
+    <script>
+        const ouncePrice = document.getElementById('ouncePrice');
+        const goldWeight = document.getElementById('goldWeight');
+        const workmanshipFee = document.getElementById('workmanshipFee');
+        const toggleWorkmanship = document.getElementById('toggleWorkmanship');
+        const workmanshipContainer = document.getElementById('workmanshipContainer');
+        const workmanshipSummaryRow = document.getElementById('workmanshipSummaryRow');
+        const karatButtons = [...document.querySelectorAll('.karat-btn')];
+        const languageButtons = [...document.querySelectorAll('[data-lang]')];
+        const savedList = document.getElementById('savedList');
+        const validationMessage = document.getElementById('validationMessage');
+        const storageKeys = {
+            language: 'gold-calculator-language',
+            inputs: 'gold-calculator-inputs',
+            saved: 'gold-calculator-saved'
+        };
+        let selectedKarat = 18;
+        let selectedFactor = 0.750;
+        let currentLanguage = 'ku';
+        let savedCalculations = [];
+        let editingSavedId = null;
+        let toastTimer;
+
+        const translations = {
+            ku: {
+                title: 'حسابکەری نرخی ئاڵتوون', subtitle: 'بەپێی نرخی ڕۆژانەی ئۆنسە و عەیارە بە وردترین شێواز',
+                purchaseInfo: 'زانیارییەکانی کڕین', ouncePrice: 'نرخی ئۆنسەی ئەمڕۆ (بە دۆلار - $)',
+                ounceHint: 'نرخی ئۆنسەی تروای ئاڵتوون بە دۆلار دەگۆڕێت. نرخی ئەمڕۆ لە سەرچاوەیەکی باوەڕپێکراو بپشکنە و بە دەستی لێرەی بنووسە؛ نرخی ئۆتۆماتیکی نییە.',
+                troyOunce: 'ئۆنسەی تروای ئاڵتوون', ounceConversion: '١ ئۆنسەی تروای ئاڵتوون = 31.1035 گرام',
+                standardOunce: '· $3750 تەنها نموونەیە، نرخی بازاڕ نییە', goldKarat: 'عەیارەی ئاڵتوون',
+                goldWeight: 'کێشی ئاڵتوون (بە گرام)', grams: 'گرام',
+                workmanship: 'زیادکردنی حەقدەست / مەسروفات (بۆ هەر گرامێک)', optional: 'ئارەزوومەندانە',
+                quickResult: 'ئەنجامی خێرا', totalGoldPrice: 'نرخی کۆی گشتی ئاڵتوونەکە',
+                pureGram: 'نرخی ١ گرام ئاڵتوونی ساف (٢٤)', totalWorkmanship: 'کۆی گشتی حەقدەست',
+                feePerGram: 'حەقدەست بۆ هەر گرامێک',
+                calculationFormula: 'هاوکێشەی حسابکردن:', saveToList: 'تۆمارکردن', reset: 'نوێکردنەوە',
+                saved: 'پاشەکەوت کرا', karat: 'عەیارە', gramPrice: 'نرخی ١ گرام',
+                updateSaved: 'نوێکردنەوەی حساب', cancelEdit: 'هەڵوەشاندنەوە', edit: 'دەستکاری',
+                editingCalculation: 'دەستکاری حسابێکی پاشەکەوتکراو دەکەیت.',
+                savedCalculations: 'حسابە پاشەکەوتکراوەکان', manualPriceNote: 'نرخی ئۆنسە بە دەستی داخڵ دەکرێت؛ پێش حسابکردن نرخی بازاڕ بپشکنە.',
+                copyResult: 'کۆپی دەقی تەواوی ئەنجام', shareResult: 'هاوبەشکردن',
+                savePdf: 'پاشەکەوتکردن وەک PDF', pdfHint: 'کرتە لەسەر PDF بکە و لە پەنجەرەی چاپکردندا «پاشەکەوتکردن وەک PDF» هەڵبژێرە.',
+                export: 'هەناردەکردن',
+                clearAll: 'سڕینەوەی هەموو', emptySaved: 'هیچ حسابێک پاشەکەوت نەکراوە.',
+                load: 'کردنەوە', delete: 'سڕینەوە', savedAt: 'پاشەکەوتکرا لە',
+                confirmReset: 'دڵنیایت دەتەوێت خانەکان پاک بکەیتەوە؟', confirmDelete: 'ئەم حسابە بسڕدرێتەوە؟',
+                confirmClear: 'هەموو حسابە پاشەکەوتکراوەکان بسڕدرێنەوە؟',
+                savedMessage: 'حسابەکە پاشەکەوت کرا.', updatedMessage: 'حسابەکە نوێکرایەوە.',
+                editMissing: 'ئەم حسابە چیتر لە لیستدا نییە.', deletedMessage: 'حسابەکە سڕایەوە.',
+                clearedMessage: 'هەموو حسابەکان سڕانەوە.', resetMessage: 'خانەکان پاککرانەوە.',
+                copiedMessage: 'ئەنجام کۆپی کرا.', copyFailed: 'کۆپی کردن سەرکەوتوو نەبوو.',
+                exportedMessage: 'حسابەکان هەناردە کران.', shareFailed: 'نەتوانرا هاوبەشی بکرێت.',
+                storageFailed: 'هەڵگرتنی داتا لەم وێبگەڕەدا بەردەست نییە.',
+                calculationOverflow: 'ژمارەکان زۆر گەورەن و نرخی دروست حساب ناکرێت.',
+                invalidPrice: 'تکایە نرخی ئۆنسە بە ژمارەیەکی دروست و سفر یان زیاتر بنووسە.',
+                positivePrice: 'تکایە نرخی ئۆنسەیەکی گەورەتر لە سفر بنووسە.',
+                invalidWeight: 'تکایە کێش بە ژمارەیەکی دروست و سفر یان زیاتر بنووسە.',
+                positiveWeight: 'تکایە کێشێکی گەورەتر لە سفر بنووسە.',
+                invalidFee: 'تکایە حەقدەست بە ژمارەیەکی دروست و سفر یان زیاتر بنووسە.',
+                dateLocale: 'ckb-IQ', karatLabel: 'عەیارە'
+            },
+            ar: {
+                title: 'حاسبة سعر الذهب', subtitle: 'احسب السعر بدقة حسب سعر الأونصة وقيمة العيار',
+                purchaseInfo: 'بيانات الشراء', ouncePrice: 'سعر أونصة الذهب اليوم (بالدولار - $)',
+                ounceHint: 'يتغير سعر أونصة الذهب الترويسية بالدولار. تحقق من سعر اليوم من مصدر موثوق وأدخله يدوياً هنا؛ لا يتم جلب السعر تلقائياً.',
+                troyOunce: 'أونصة تروي من الذهب', ounceConversion: 'أونصة تروي واحدة = 31.1035 جرام',
+                standardOunce: '· 3750 دولاراً مثال فقط، وليس سعر السوق', goldKarat: 'عيار الذهب',
+                goldWeight: 'وزن الذهب (بالجرام)', grams: 'جرام',
+                workmanship: 'إضافة أجرة الصنعة / المصاريف (لكل جرام)', optional: 'اختياري',
+                quickResult: 'النتيجة الفورية', totalGoldPrice: 'السعر الإجمالي للذهب',
+                pureGram: 'سعر جرام الذهب الخالص (24)', totalWorkmanship: 'إجمالي أجرة الصنعة',
+                feePerGram: 'أجرة الصنعة لكل جرام',
+                calculationFormula: 'معادلة الحساب:', saveToList: 'حفظ', reset: 'إعادة ضبط',
+                saved: 'تم الحفظ', karat: 'عيار', gramPrice: 'سعر الجرام',
+                updateSaved: 'تحديث الحساب', cancelEdit: 'إلغاء التعديل', edit: 'تعديل',
+                editingCalculation: 'أنت تعدّل حساباً محفوظاً.',
+                savedCalculations: 'الحسابات المحفوظة', manualPriceNote: 'يُدخل سعر الأونصة يدوياً؛ تحقق من سعر السوق الحالي قبل الحساب.',
+                copyResult: 'نسخ النتيجة كاملة', shareResult: 'مشاركة',
+                savePdf: 'حفظ كملف PDF', pdfHint: 'يفتح زر PDF نافذة الطباعة؛ اختر «حفظ كملف PDF».',
+                export: 'تصدير',
+                clearAll: 'حذف الكل', emptySaved: 'لا توجد حسابات محفوظة.',
+                load: 'فتح', delete: 'حذف', savedAt: 'تم الحفظ في',
+                confirmReset: 'هل تريد مسح قيم الحقول؟', confirmDelete: 'هل تريد حذف هذا الحساب؟',
+                confirmClear: 'هل تريد حذف جميع الحسابات المحفوظة؟',
+                savedMessage: 'تم حفظ الحساب.', updatedMessage: 'تم تحديث الحساب.',
+                editMissing: 'هذا الحساب لم يعد موجوداً في القائمة.', deletedMessage: 'تم حذف الحساب.',
+                clearedMessage: 'تم حذف جميع الحسابات.', resetMessage: 'تمت إعادة ضبط الحقول.',
+                copiedMessage: 'تم نسخ النتيجة.', copyFailed: 'تعذر نسخ النتيجة.',
+                exportedMessage: 'تم تصدير الحسابات.', shareFailed: 'تعذرت المشاركة.',
+                storageFailed: 'التخزين غير متاح في هذا المتصفح.',
+                calculationOverflow: 'القيم كبيرة جداً ولا يمكن حساب نتيجة صحيحة.',
+                invalidPrice: 'أدخل سعر أونصة صحيحاً يساوي صفراً أو أكثر.',
+                positivePrice: 'أدخل سعراً للأونصة أكبر من صفر.',
+                invalidWeight: 'أدخل وزناً صحيحاً يساوي صفراً أو أكثر.',
+                positiveWeight: 'أدخل وزناً أكبر من صفر.',
+                invalidFee: 'أدخل أجرة صنعة صحيحة تساوي صفراً أو أكثر.',
+                dateLocale: 'ar-IQ', karatLabel: 'عيار'
+            },
+            en: {
+                title: 'Gold Price Calculator', subtitle: 'Calculate accurately by daily ounce price and gold karat',
+                purchaseInfo: 'Purchase Details', ouncePrice: 'Today’s Gold Ounce Price (USD - $)',
+                ounceHint: 'The gold troy-ounce price changes daily. Check a trusted source and enter today’s USD price here; rates are not fetched automatically.',
+                troyOunce: 'troy oz of gold', ounceConversion: '1 troy oz = 31.1035 g',
+                standardOunce: '· $3750 is an example, not a market quote', goldKarat: 'Gold Karat',
+                goldWeight: 'Gold Weight (grams)', grams: 'g',
+                workmanship: 'Add workmanship / making fee (per gram)', optional: 'Optional',
+                quickResult: 'Live Result', totalGoldPrice: 'Total Gold Price',
+                pureGram: 'Price of 1g Pure Gold (24K)', totalWorkmanship: 'Total Workmanship',
+                feePerGram: 'Workmanship fee per gram',
+                calculationFormula: 'Calculation formula:', saveToList: 'Save', reset: 'Reset',
+                saved: 'Saved', karat: 'Karat', gramPrice: 'Price per gram',
+                updateSaved: 'Update saved calculation', cancelEdit: 'Cancel edit', edit: 'Edit',
+                editingCalculation: 'Editing a saved calculation.',
+                savedCalculations: 'Saved Calculations', manualPriceNote: 'The ounce price is entered manually; verify the current market price before calculating.',
+                copyResult: 'Copy full result', shareResult: 'Share',
+                savePdf: 'Save as PDF', pdfHint: 'The PDF button opens your print dialog; choose “Save as PDF”.',
+                export: 'Export',
+                clearAll: 'Clear all', emptySaved: 'No saved calculations yet.',
+                load: 'Load', delete: 'Delete', savedAt: 'Saved',
+                confirmReset: 'Clear the current input values?', confirmDelete: 'Delete this saved calculation?',
+                confirmClear: 'Delete all saved calculations?',
+                savedMessage: 'Calculation saved.', updatedMessage: 'Calculation updated.',
+                editMissing: 'This calculation is no longer in the list.', deletedMessage: 'Calculation deleted.',
+                clearedMessage: 'All calculations deleted.', resetMessage: 'Inputs have been reset.',
+                copiedMessage: 'Result copied.', copyFailed: 'Could not copy the result.',
+                exportedMessage: 'Calculations exported.', shareFailed: 'Could not share the result.',
+                storageFailed: 'Storage is unavailable in this browser.',
+                calculationOverflow: 'These values are too large to calculate a reliable result.',
+                invalidPrice: 'Enter a valid ounce price of zero or more.',
+                positivePrice: 'Enter an ounce price greater than zero.',
+                invalidWeight: 'Enter a valid weight of zero or more.',
+                positiveWeight: 'Enter a weight greater than zero.',
+                invalidFee: 'Enter a valid workmanship fee of zero or more.',
+                dateLocale: 'en-US', karatLabel: 'Karat'
+            }
+        };
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.setAttribute('aria-hidden', 'false');
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.setAttribute('aria-hidden', 'true');
+            }, 2600);
+        }
+
+        function readStorage(key, fallback) {
+            try {
+                const value = localStorage.getItem(key);
+                return value === null ? fallback : JSON.parse(value);
+            } catch (error) {
+                console.error('Unable to read calculator data from local storage.', error);
+                showToast(translations[currentLanguage].storageFailed);
+                return fallback;
+            }
+        }
+
+        function writeStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (error) {
+                console.error('Unable to save calculator data to local storage.', error);
+                showToast(translations[currentLanguage].storageFailed);
+                return false;
+            }
+        }
+
+        function formatMoney(value) {
+            const locale = translations[currentLanguage].dateLocale;
+            return new Intl.NumberFormat(locale, {
+                style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        function getFormState() {
+            return {
+                ounce: ouncePrice.value,
+                weight: goldWeight.value,
+                fee: workmanshipFee.value,
+                workmanshipEnabled: toggleWorkmanship.checked,
+                karat: selectedKarat
+            };
+        }
+
+        function applyFormState(state) {
+            ouncePrice.value = state.ounce ?? '';
+            goldWeight.value = state.weight ?? '';
+            workmanshipFee.value = state.fee ?? '';
+            toggleWorkmanship.checked = Boolean(state.workmanshipEnabled);
+            const selectedButton = karatButtons.find((button) => Number(button.dataset.karat) === Number(state.karat)) || karatButtons[0];
+            karatButtons.forEach((button) => button.classList.toggle('active', button === selectedButton));
+            selectedKarat = Number(selectedButton.dataset.karat);
+            selectedFactor = Number(selectedButton.dataset.factor);
+            updateKaratSelection();
+            calculate();
+        }
+
+        function updateEditState() {
+            const editing = Boolean(editingSavedId);
+            document.getElementById('saveButtonLabel').textContent =
+                translations[currentLanguage][editing ? 'updateSaved' : 'saveToList'];
+            document.getElementById('editingStatus').classList.toggle('hidden', !editing);
+            document.getElementById('cancelEditBtn').classList.toggle('hidden', !editing);
+        }
+
+        function updateKaratSelection() {
+            karatButtons.forEach((button) => {
+                button.setAttribute('aria-pressed', String(Number(button.dataset.karat) === selectedKarat));
+            });
+        }
+
+        function setLanguage(language) {
+            if (!Object.hasOwn(translations, language)) language = 'ku';
+            currentLanguage = language;
+            try {
+                localStorage.setItem(storageKeys.language, language);
+            } catch (error) {
+                console.error('Unable to store language preference.', error);
+                showToast(translations[currentLanguage].storageFailed);
+            }
+
+            const isRtl = language !== 'en';
+            document.documentElement.lang = language === 'ku' ? 'ckb' : language;
+            document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+            document.title = translations[language].title;
+            document.querySelectorAll('[data-i18n]').forEach((element) => {
+                const key = element.dataset.i18n;
+                element.textContent = translations[language][key];
+            });
+            document.querySelectorAll('[data-karat-label]').forEach((element) => {
+                const karat = element.dataset.karatLabel;
+                element.textContent = language === 'en' ? `${karat}K` : `${translations[language].karatLabel} ${karat}`;
+            });
+            languageButtons.forEach((button) => {
+                const active = button.dataset.lang === language;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', String(active));
+            });
+
+            const switcher = document.querySelector('.language-switcher');
+            switcher.classList.toggle('right-0', isRtl);
+            switcher.classList.toggle('left-0', !isRtl);
+            switcher.setAttribute('aria-label', language === 'en' ? 'Language selector' : language === 'ar' ? 'اختيار اللغة' : 'هەڵبژاردنی زمان');
+            const ounceUnit = document.getElementById('ounceUnit');
+            const weightUnit = document.getElementById('weightUnit');
+            ounceUnit.classList.toggle('right-4', isRtl);
+            ounceUnit.classList.toggle('left-4', !isRtl);
+            weightUnit.classList.toggle('right-4', isRtl);
+            weightUnit.classList.toggle('left-4', !isRtl);
+            ouncePrice.classList.toggle('pr-10', isRtl);
+            ouncePrice.classList.toggle('pl-4', isRtl);
+            ouncePrice.classList.toggle('pl-10', !isRtl);
+            ouncePrice.classList.toggle('pr-4', !isRtl);
+            goldWeight.classList.toggle('pr-16', isRtl);
+            goldWeight.classList.toggle('pl-4', isRtl);
+            goldWeight.classList.toggle('pl-16', !isRtl);
+            goldWeight.classList.toggle('pr-4', !isRtl);
+            document.getElementById('workmanshipFee').classList.toggle('pr-14', isRtl);
+            document.getElementById('workmanshipFee').classList.toggle('pl-4', isRtl);
+            document.getElementById('workmanshipFee').classList.toggle('pl-14', !isRtl);
+            document.getElementById('workmanshipFee').classList.toggle('pr-4', !isRtl);
+            updateEditState();
+            calculate();
+            renderSavedList();
+        }
+
+        function getValidNumber(input) {
+            const value = input.valueAsNumber;
+            return input.value.trim() !== '' && Number.isFinite(value) && value >= 0 ? value : null;
+        }
+
+        function validateInputs(showErrors = false, requirePositiveAmounts = false) {
+            const fields = [
+                [ouncePrice, translations[currentLanguage].invalidPrice, translations[currentLanguage].positivePrice, true],
+                [goldWeight, translations[currentLanguage].invalidWeight, translations[currentLanguage].positiveWeight, true]
+            ];
+            if (toggleWorkmanship.checked) fields.push([workmanshipFee, translations[currentLanguage].invalidFee, null, false]);
+            [ouncePrice, goldWeight, workmanshipFee].forEach((input) => input.setAttribute('aria-invalid', 'false'));
+            let firstInvalid = null;
+            let errorMessage = '';
+            fields.forEach(([input, message, positiveMessage, mustBePositive]) => {
+                const value = getValidNumber(input);
+                const invalid = value === null || (requirePositiveAmounts && mustBePositive && value === 0);
+                input.setAttribute('aria-invalid', String(invalid));
+                if (invalid && !firstInvalid) {
+                    firstInvalid = input;
+                    errorMessage = value === 0 && requirePositiveAmounts ? positiveMessage : message;
+                }
+            });
+            validationMessage.textContent = showErrors ? errorMessage : '';
+            validationMessage.classList.toggle('hidden', !showErrors || !errorMessage);
+            return { valid: !firstInvalid, firstInvalid };
+        }
+
+        function calculate(showValidation = false) {
+            writeStorage(storageKeys.inputs, getFormState());
+            const validation = validateInputs(showValidation);
+            if (!validation.valid) {
+                document.getElementById('pureGramDisplay').textContent = '—';
+                document.getElementById('karatGramDisplay').textContent = '—';
+                document.getElementById('totalPriceDisplay').textContent = '—';
+                document.getElementById('totalWorkmanshipDisplay').textContent = '—';
+                document.getElementById('formulaDisplay').textContent = showValidation ? validationMessage.textContent : '—';
+                workmanshipContainer.classList.toggle('hidden', !toggleWorkmanship.checked);
+                workmanshipSummaryRow.classList.toggle('hidden', !toggleWorkmanship.checked);
+                return null;
+            }
+            const ounce = getValidNumber(ouncePrice) ?? 0;
+            const weight = getValidNumber(goldWeight) ?? 0;
+            const fee = getValidNumber(workmanshipFee) ?? 0;
+            const pureGramPrice = ounce / 31.1035;
+            const karatGramPrice = pureGramPrice * selectedFactor;
+            const workmanshipTotal = toggleWorkmanship.checked ? fee * weight : 0;
+            const total = (karatGramPrice * weight) + workmanshipTotal;
+            if (![pureGramPrice, karatGramPrice, workmanshipTotal, total].every(Number.isFinite)) {
+                document.getElementById('pureGramDisplay').textContent = '—';
+                document.getElementById('karatGramDisplay').textContent = '—';
+                document.getElementById('totalPriceDisplay').textContent = '—';
+                document.getElementById('totalWorkmanshipDisplay').textContent = '—';
+                document.getElementById('formulaDisplay').textContent = translations[currentLanguage].calculationOverflow;
+                validationMessage.textContent = translations[currentLanguage].calculationOverflow;
+                validationMessage.classList.remove('hidden');
+                return null;
+            }
+
+            document.getElementById('pureGramDisplay').textContent = formatMoney(pureGramPrice);
+            document.getElementById('karatGramDisplay').textContent = formatMoney(karatGramPrice);
+            document.getElementById('totalPriceDisplay').textContent = formatMoney(total);
+            document.getElementById('selectedKaratLabel').textContent =
+                `${translations[currentLanguage].gramPrice} (${translations[currentLanguage].karat} ${selectedKarat})`;
+            document.getElementById('totalWorkmanshipDisplay').textContent = formatMoney(workmanshipTotal);
+            const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
+            let formula = `($${numberFormat.format(ounce)} ÷ 31.1035) × ${selectedFactor.toFixed(3)} × ${numberFormat.format(weight)}g`;
+            if (toggleWorkmanship.checked && fee > 0) {
+                formula += ` + ($${numberFormat.format(fee)}/g × ${numberFormat.format(weight)}g)`;
+            }
+            document.getElementById('formulaDisplay').textContent = `${formula} = ${formatMoney(total)}`;
+            workmanshipContainer.classList.toggle('hidden', !toggleWorkmanship.checked);
+            workmanshipSummaryRow.classList.toggle('hidden', !toggleWorkmanship.checked);
+            return { ounce, weight, fee, total, pureGramPrice, karatGramPrice, workmanshipTotal };
+        }
+
+        function buildResultText() {
+            if (!validateInputs(true, true).valid) return null;
+            const result = calculate();
+            if (!result) return null;
+
+            const labels = translations[currentLanguage];
+            const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
+            const report = [
+                labels.title,
+                new Intl.DateTimeFormat(labels.dateLocale, { dateStyle: 'long', timeStyle: 'short' }).format(new Date()),
+                `${labels.ouncePrice}: $${numberFormat.format(result.ounce)} / ${labels.troyOunce}`,
+                labels.ounceConversion,
+                `${labels.karat}: ${selectedKarat}K`,
+                `${labels.goldWeight}: ${numberFormat.format(result.weight)} ${labels.grams}`,
+                `${labels.pureGram}: ${formatMoney(result.pureGramPrice)}`,
+                `${labels.gramPrice} (${labels.karat} ${selectedKarat}): ${formatMoney(result.karatGramPrice)}`
+            ];
+            if (toggleWorkmanship.checked) {
+                report.push(`${labels.workmanship}: $${numberFormat.format(result.fee)} / g`);
+                report.push(`${labels.totalWorkmanship}: ${formatMoney(result.workmanshipTotal)}`);
+            }
+            report.push(`${labels.totalGoldPrice}: ${formatMoney(result.total)}`);
+            report.push(`${labels.calculationFormula} ${document.getElementById('formulaDisplay').textContent}`);
+            return report.join('\n');
+        }
+
+        function renderSavedList() {
+            savedList.replaceChildren();
+            document.getElementById('clearSavedBtn').classList.toggle('hidden', savedCalculations.length === 0);
+            if (savedCalculations.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'rounded-xl border border-white/5 bg-obsidian/40 px-4 py-5 text-center text-sm text-gray-500';
+                empty.textContent = translations[currentLanguage].emptySaved;
+                savedList.append(empty);
+                return;
+            }
+
+            savedCalculations.forEach((record) => {
+                const row = document.createElement('article');
+                row.className = 'flex flex-col gap-3 rounded-xl border border-white/5 bg-obsidian/50 p-4 sm:flex-row sm:items-center sm:justify-between';
+                const details = document.createElement('div');
+                details.className = 'min-w-0';
+                const price = document.createElement('p');
+                price.className = 'font-semibold text-gold-light';
+                price.textContent = formatMoney(Number(record.total));
+                const metadata = document.createElement('p');
+                metadata.className = 'mt-1 text-xs text-gray-400';
+                const date = new Date(record.createdAt);
+                const dateText = Number.isNaN(date.getTime())
+                    ? ''
+                    : ` · ${translations[currentLanguage].savedAt} ${new Intl.DateTimeFormat(translations[currentLanguage].dateLocale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)}`;
+                metadata.textContent = `${translations[currentLanguage].karat} ${record.karat} · ${record.weight} ${translations[currentLanguage].grams}${dateText}`;
+                details.append(price, metadata);
+
+                const actions = document.createElement('div');
+                actions.className = 'no-print flex shrink-0 gap-2';
+                const loadButton = document.createElement('button');
+                loadButton.type = 'button';
+                loadButton.className = 'rounded-lg border border-gold/20 px-3 py-1.5 text-xs text-gold-light hover:bg-gold/10';
+                loadButton.textContent = translations[currentLanguage].load;
+                loadButton.addEventListener('click', () => {
+                    editingSavedId = null;
+                    updateEditState();
+                    applyFormState(record);
+                });
+                const editButton = document.createElement('button');
+                editButton.type = 'button';
+                editButton.className = 'rounded-lg border border-gold/20 px-3 py-1.5 text-xs text-gold-light hover:bg-gold/10';
+                editButton.textContent = translations[currentLanguage].edit;
+                editButton.addEventListener('click', () => {
+                    editingSavedId = record.id;
+                    applyFormState(record);
+                    updateEditState();
+                    ouncePrice.focus();
+                });
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'rounded-lg border border-red-400/20 px-3 py-1.5 text-xs text-red-200 hover:bg-red-500/10';
+                deleteButton.textContent = translations[currentLanguage].delete;
+                deleteButton.addEventListener('click', () => deleteSavedCalculation(record.id));
+                actions.append(loadButton, editButton, deleteButton);
+                row.append(details, actions);
+                savedList.append(row);
+            });
+        }
+
+        function saveCalculation() {
+            const validation = validateInputs(true, true);
+            if (!validation.valid) {
+                validation.firstInvalid.focus();
+                return;
+            }
+            const result = calculate();
+            if (!result) return;
+            const timestamp = new Date().toISOString();
+            const previous = savedCalculations;
+            const currentRecord = {
+                id: editingSavedId || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                ...getFormState(),
+                karat: selectedKarat,
+                total: result.total,
+                createdAt: timestamp,
+                updatedAt: timestamp
+            };
+            const editIndex = editingSavedId
+                ? savedCalculations.findIndex((record) => record.id === editingSavedId)
+                : -1;
+            if (editingSavedId && editIndex === -1) {
+                editingSavedId = null;
+                updateEditState();
+                showToast(translations[currentLanguage].editMissing);
+                return;
+            }
+            if (editingSavedId) {
+                currentRecord.createdAt = savedCalculations[editIndex].createdAt;
+                savedCalculations = savedCalculations.map((record, index) => index === editIndex ? currentRecord : record);
+            } else {
+                savedCalculations = [currentRecord, ...savedCalculations];
+            }
+            if (!writeStorage(storageKeys.saved, savedCalculations)) {
+                savedCalculations = previous;
+                return;
+            }
+            const wasEditing = Boolean(editingSavedId);
+            editingSavedId = null;
+            updateEditState();
+            renderSavedList();
+            showToast(translations[currentLanguage][wasEditing ? 'updatedMessage' : 'savedMessage']);
+        }
+
+        function deleteSavedCalculation(id) {
+            if (!window.confirm(translations[currentLanguage].confirmDelete)) return;
+            const previous = savedCalculations;
+            savedCalculations = savedCalculations.filter((record) => record.id !== id);
+            if (writeStorage(storageKeys.saved, savedCalculations)) {
+                if (editingSavedId === id) {
+                    editingSavedId = null;
+                    updateEditState();
+                }
+                renderSavedList();
+                showToast(translations[currentLanguage].deletedMessage);
+            } else {
+                savedCalculations = previous;
+            }
+        }
+
+        async function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+            const temporaryInput = document.createElement('textarea');
+            temporaryInput.value = text;
+            temporaryInput.setAttribute('readonly', '');
+            temporaryInput.style.position = 'fixed';
+            temporaryInput.style.opacity = '0';
+            document.body.append(temporaryInput);
+            temporaryInput.select();
+            const copied = document.execCommand('copy');
+            temporaryInput.remove();
+            if (!copied) throw new Error('Clipboard copy was rejected by the browser.');
+        }
+
+        karatButtons.forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.karat === '18'));
+            button.addEventListener('click', () => {
+                selectedKarat = Number(button.dataset.karat);
+                selectedFactor = Number(button.dataset.factor);
+                karatButtons.forEach((item) => item.classList.toggle('active', item === button));
+                updateKaratSelection();
+                calculate();
+            });
+        });
+        [ouncePrice, goldWeight, workmanshipFee].forEach((input) => {
+            input.required = input !== workmanshipFee;
+            input.addEventListener('input', () => {
+                validateInputs();
+                calculate();
+            });
+            input.addEventListener('blur', () => validateInputs(true));
+        });
+        toggleWorkmanship.addEventListener('change', () => {
+            calculate();
+            validateInputs();
+        });
+        languageButtons.forEach((button) => button.addEventListener('click', () => setLanguage(button.dataset.lang)));
+        document.getElementById('saveBtn').addEventListener('click', saveCalculation);
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (!window.confirm(translations[currentLanguage].confirmReset)) return;
+            editingSavedId = null;
+            updateEditState();
+            applyFormState({ ounce: '', weight: '', fee: '', workmanshipEnabled: false, karat: 18 });
+            showToast(translations[currentLanguage].resetMessage);
+        });
+        document.getElementById('clearSavedBtn').addEventListener('click', () => {
+            if (!window.confirm(translations[currentLanguage].confirmClear)) return;
+            const previous = savedCalculations;
+            savedCalculations = [];
+            if (writeStorage(storageKeys.saved, savedCalculations)) {
+                editingSavedId = null;
+                updateEditState();
+                renderSavedList();
+                showToast(translations[currentLanguage].clearedMessage);
+            } else {
+                savedCalculations = previous;
+            }
+        });
+        document.getElementById('cancelEditBtn').addEventListener('click', () => {
+            editingSavedId = null;
+            updateEditState();
+        });
+        document.getElementById('copyBtn').addEventListener('click', async () => {
+            try {
+                const text = buildResultText();
+                if (!text) return;
+                await copyText(text);
+                showToast(translations[currentLanguage].copiedMessage);
+            } catch (error) {
+                console.error('Unable to copy the calculation result.', error);
+                showToast(translations[currentLanguage].copyFailed);
+            }
+        });
+        document.getElementById('shareBtn').addEventListener('click', async () => {
+            try {
+                const text = buildResultText();
+                if (!text) return;
+                if (navigator.share) await navigator.share({ title: translations[currentLanguage].title, text });
+                else await copyText(text);
+                showToast(translations[currentLanguage].copiedMessage);
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                console.error('Unable to share the calculation result.', error);
+                showToast(translations[currentLanguage].shareFailed);
+            }
+        });
+        document.getElementById('printBtn').addEventListener('click', () => {
+            const report = buildResultText();
+            if (!report) return;
+            document.getElementById('printReport').textContent = report;
+            window.print();
+        });
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const file = new Blob([JSON.stringify(savedCalculations, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(file);
+            link.download = 'gold-calculations.json';
+            link.click();
+            window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            showToast(translations[currentLanguage].exportedMessage);
+        });
+
+        const storedInputs = readStorage(storageKeys.inputs, null);
+        if (storedInputs && typeof storedInputs === 'object') {
+            ['ounce', 'weight', 'fee'].forEach((key) => {
+                if (storedInputs[key] === '0') storedInputs[key] = '';
+            });
+        }
+        const storedCalculations = readStorage(storageKeys.saved, []);
+        savedCalculations = Array.isArray(storedCalculations)
+            ? storedCalculations.filter((record) => record && typeof record.id === 'string' && Number.isFinite(Number(record.total)))
+            : [];
+        applyFormState(storedInputs && typeof storedInputs === 'object'
+            ? storedInputs
+            : { ounce: '', weight: '', fee: '', workmanshipEnabled: false, karat: 18 });
+        setLanguage((() => {
+            try {
+                return localStorage.getItem(storageKeys.language) || 'ku';
+            } catch (error) {
+                console.error('Unable to read language preference.', error);
+                return 'ku';
+            }
+        })());
+    </script>
+</body>
+</html>
