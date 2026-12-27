@@ -4,11 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>حسابکەری نرخی ئاڵتوون</title>
-    <meta name="description" content="احسب سعر الذهب حسب سعر الأونصة والعيار والوزن، مع حفظ حساباتك ومراجعتها.">
+    <meta name="description" content="حسابکەری نرخی ئاڵتوون بە نرخی ئۆنسەی زیندوو، عەیار و کێشی گرام و مسقال.">
     <meta name="theme-color" content="#0B0D10">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Gold Price Calculator">
-    <meta property="og:description" content="Calculate gold prices by ounce, karat, and weight.">
+    <meta property="og:title" content="حسابکەری نرخی ئاڵتوون">
+    <meta property="og:description" content="نرخی ئاڵتوون بەپێی ئۆنسەی زیندوو، عەیار، گرام و مسقال حساب بکە.">
+    <meta property="og:locale" content="ckb_IQ">
+    <meta property="og:locale:alternate" content="ar_IQ">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="حسابکەری نرخی ئاڵتوون">
+    <meta name="twitter:description" content="نرخی ئاڵتوون بەپێی ئۆنسەی زیندوو، عەیار، گرام و مسقال حساب بکە.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B0D10'/%3E%3Cpath d='M25 25h50l17 25-42 43L8 50z' fill='%23D4AF37'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="./styles.css">
     <!-- Google Fonts: Vazirmatn for crisp Kurdish typography -->
@@ -202,25 +208,25 @@
 
                     <!-- Karat Selection Buttons -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-300 mb-2.5" data-i18n="goldKarat">
+                        <label id="karatLabel" class="block text-sm font-medium text-gray-300 mb-2.5" data-i18n="goldKarat">
                             عەیارەی ئاڵتوون
                         </label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="karatSelector">
-                            <button type="button" data-karat="18" data-factor="0.750" class="karat-btn active border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="karatSelector" role="group" aria-labelledby="karatLabel">
+                            <button type="button" data-karat="18" class="karat-btn active border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
                                 <div class="text-base font-bold" data-karat-label="18">عەیارە ١٨</div>
-                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">0.750</div>
+                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">0.7500</div>
                             </button>
-                            <button type="button" data-karat="21" data-factor="0.875" class="karat-btn border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
+                            <button type="button" data-karat="21" class="karat-btn border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
                                 <div class="text-base font-bold" data-karat-label="21">عەیارە ٢١</div>
-                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">0.875</div>
+                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">0.8750</div>
                             </button>
-                            <button type="button" data-karat="22" data-factor="0.916" class="karat-btn border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
+                            <button type="button" data-karat="22" class="karat-btn border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
                                 <div class="text-base font-bold" data-karat-label="22">عەیارە ٢٢</div>
-                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">0.916</div>
+                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">0.9167</div>
                             </button>
-                            <button type="button" data-karat="24" data-factor="1.000" class="karat-btn border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
+                            <button type="button" data-karat="24" class="karat-btn border border-white/10 bg-obsidian/60 rounded-xl p-3 text-center transition-all duration-200 hover:border-gold/50 cursor-pointer">
                                 <div class="text-base font-bold" data-karat-label="24">عەیارە ٢٤</div>
-                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">1.000</div>
+                                <div class="text-xs text-gray-400 mt-0.5 font-mono" dir="ltr">1.0000</div>
                             </button>
                         </div>
                     </div>
@@ -374,6 +380,7 @@
         </div>
     </footer>
 
+    <script src="./calculator.js"></script>
     <script>
         const ouncePrice = document.getElementById('ouncePrice');
         const goldWeight = document.getElementById('goldWeight');
@@ -389,10 +396,10 @@
         const storageKeys = {
             language: 'gold-calculator-language',
             inputs: 'gold-calculator-inputs',
-            saved: 'gold-calculator-saved'
+            saved: 'gold-calculator-saved',
+            livePriceUpdate: 'gold-calculator-live-price-update'
         };
         let selectedKarat = 18;
-        let selectedFactor = 0.750;
         let selectedWeightUnit = 'grams';
         let currentLanguage = 'ku';
         let savedCalculations = [];
@@ -404,19 +411,24 @@
         let livePriceTimer = null;
         let isManualPrice = false;
         let priceInputRevision = 0;
-        const mithqalInGrams = 5;
+        const mithqalInGrams = GoldCalculator.MITHQAL_IN_GRAMS;
         const livePriceUrl = 'https://api.gold-api.com/price/XAU';
 
         const translations = {
             ku: {
                 title: 'حسابکەری نرخی ئاڵتوون', subtitle: 'بەپێی نرخی ڕۆژانەی ئۆنسە و عەیارە بە وردترین شێواز',
+                metaDescription: 'حسابکەری نرخی ئاڵتوون بە نرخی ئۆنسەی زیندوو، عەیار و کێشی گرام و مسقال.',
+                socialTitle: 'حسابکەری نرخی ئاڵتوون',
+                socialDescription: 'نرخی ئاڵتوون بەپێی ئۆنسەی زیندوو، عەیار، گرام و مسقال حساب بکە.',
+                socialLocale: 'ckb_IQ',
                 purchaseInfo: 'زانیارییەکانی کڕین', ouncePrice: 'نرخی ئۆنسەی ئەمڕۆ (بە دۆلار - $)',
                 ounceHint: 'نرخی ئۆنسەی تروای ئاڵتوون بە شێوەی ئۆتۆماتیکی لە نرخی جیهانی وەردەگیرێت؛ دەتوانیت بە دەستی دەستکاری بکەیت.',
                 troyOunce: 'ئۆنسەی تروای ئاڵتوون', ounceConversion: '١ ئۆنسەی تروای ئاڵتوون = 31.1035 گرام',
                 refreshPrice: 'نوێکردنەوەی نرخ', priceLoading: 'نرخی زیندوو وەردەگیرێت...',
                 priceUpdated: 'نرخی زیندوو نوێکرایەوە لە {time} · Gold-API',
                 priceManual: 'نرخەکە بە دەستی دیاری کراوە؛ بۆ گۆڕینی بۆ نرخی زیندوو نوێکردنەوە بکە.',
-                priceUnavailable: 'نرخی زیندوو بەردەست نییە؛ نرخەکەی ئێستا پارێزراوە.',
+                priceUnavailable: 'نرخی زیندوو بەردەست نییە؛ بەهای ئێستا پارێزراوە. دوا نرخی سەرکەوتوو: {time}.',
+                noPreviousQuote: 'هیچ نرخی زیندووی پێشوو نییە؛ بەهای ئێستا نەگۆڕدرا.',
                 goldKarat: 'عەیارەی ئاڵتوون',
                 goldWeight: 'کێشی ئاڵتوون', weightUnitLabel: 'یەکەی کێش',
                 grams: 'گرام', mithqal: 'مسقال', mithqalConversion: '١ مسقال = ٥ گرام',
@@ -452,13 +464,18 @@
             },
             ar: {
                 title: 'حاسبة سعر الذهب', subtitle: 'احسب السعر بدقة حسب سعر الأونصة وقيمة العيار',
+                metaDescription: 'حاسبة سعر الذهب بسعر الأونصة المباشر والعيار والوزن بالجرام والمثقال.',
+                socialTitle: 'حاسبة سعر الذهب',
+                socialDescription: 'احسب سعر الذهب حسب سعر الأونصة المباشر والعيار والجرام والمثقال.',
+                socialLocale: 'ar_IQ',
                 purchaseInfo: 'بيانات الشراء', ouncePrice: 'سعر أونصة الذهب اليوم (بالدولار - $)',
                 ounceHint: 'يُجلب سعر أونصة الذهب الترويسية تلقائياً من السعر العالمي، ويمكنك تعديله يدوياً.',
                 troyOunce: 'أونصة تروي من الذهب', ounceConversion: 'أونصة تروي واحدة = 31.1035 جرام',
                 refreshPrice: 'تحديث السعر', priceLoading: 'جارٍ جلب السعر المباشر...',
                 priceUpdated: 'تم تحديث السعر المباشر في {time} · Gold-API',
                 priceManual: 'تم تحديد السعر يدوياً؛ حدّثه لجلب السعر المباشر.',
-                priceUnavailable: 'السعر المباشر غير متاح؛ تم الاحتفاظ بالسعر الحالي.',
+                priceUnavailable: 'السعر المباشر غير متاح؛ تم الاحتفاظ بالقيمة الحالية. آخر سعر ناجح: {time}.',
+                noPreviousQuote: 'لم يتم جلب سعر مباشر سابق؛ لم تتغير القيمة الحالية.',
                 goldKarat: 'عيار الذهب',
                 goldWeight: 'وزن الذهب', weightUnitLabel: 'وحدة الوزن',
                 grams: 'جرام', mithqal: 'مثقال', mithqalConversion: '١ مثقال = ٥ جرامات',
@@ -494,13 +511,18 @@
             },
             en: {
                 title: 'Gold Price Calculator', subtitle: 'Calculate accurately by daily ounce price and gold karat',
+                metaDescription: 'Gold price calculator using the live troy-ounce price, karat, grams, and mithqal.',
+                socialTitle: 'Gold Price Calculator',
+                socialDescription: 'Calculate gold prices by live troy-ounce price, karat, grams, or mithqal.',
+                socialLocale: 'en_US',
                 purchaseInfo: 'Purchase Details', ouncePrice: 'Today’s Gold Ounce Price (USD - $)',
                 ounceHint: 'The gold troy-ounce price is fetched automatically from the global market rate; you can also edit it manually.',
                 troyOunce: 'troy oz of gold', ounceConversion: '1 troy oz = 31.1035 g',
                 refreshPrice: 'Refresh price', priceLoading: 'Fetching live price...',
                 priceUpdated: 'Live price updated at {time} · Gold-API',
                 priceManual: 'Price set manually; refresh to load the live market price.',
-                priceUnavailable: 'Live price unavailable; the current value has been kept.',
+                priceUnavailable: 'Live price unavailable; the current value was kept. Last successful quote: {time}.',
+                noPreviousQuote: 'No previous live quote; the current value was not changed.',
                 goldKarat: 'Gold Karat',
                 goldWeight: 'Gold weight', weightUnitLabel: 'Weight unit',
                 grams: 'g', mithqal: 'Mithqal', mithqalConversion: '1 mithqal = 5 g',
@@ -599,7 +621,6 @@
             const selectedButton = karatButtons.find((button) => Number(button.dataset.karat) === Number(state.karat)) || karatButtons[0];
             karatButtons.forEach((button) => button.classList.toggle('active', button === selectedButton));
             selectedKarat = Number(selectedButton.dataset.karat);
-            selectedFactor = Number(selectedButton.dataset.factor);
             updateKaratSelection();
             updateWeightUnitSelection();
             calculate();
@@ -637,7 +658,7 @@
         }
 
         function convertWeightToGrams(weight, unit = selectedWeightUnit) {
-            return unit === 'mithqal' ? weight * mithqalInGrams : weight;
+            return GoldCalculator.toGrams(weight, unit);
         }
 
         function setLanguage(language) {
@@ -654,6 +675,12 @@
             document.documentElement.lang = language === 'ku' ? 'ckb' : language;
             document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
             document.title = translations[language].title;
+            document.querySelector('meta[name="description"]').content = translations[language].metaDescription;
+            document.querySelector('meta[property="og:title"]').content = translations[language].socialTitle;
+            document.querySelector('meta[property="og:description"]').content = translations[language].socialDescription;
+            document.querySelector('meta[property="og:locale"]').content = translations[language].socialLocale;
+            document.querySelector('meta[name="twitter:title"]').content = translations[language].socialTitle;
+            document.querySelector('meta[name="twitter:description"]').content = translations[language].socialDescription;
             document.querySelectorAll('[data-i18n]').forEach((element) => {
                 const key = element.dataset.i18n;
                 element.textContent = translations[language][key];
@@ -700,12 +727,19 @@
         function updateLivePriceStatus() {
             const labels = translations[currentLanguage];
             const statusElement = document.getElementById('livePriceStatus');
-            const statusMessage = livePriceStatus === 'updated' && lastLivePriceUpdate
-                ? labels.priceUpdated.replace('{time}', new Intl.DateTimeFormat(labels.dateLocale, {
-                    dateStyle: 'short',
-                    timeStyle: 'short'
-                }).format(lastLivePriceUpdate))
-                : labels[livePriceStatus === 'loading' ? 'priceLoading' : livePriceStatus === 'manual' ? 'priceManual' : 'priceUnavailable'];
+            const lastQuoteTime = lastLivePriceUpdate
+                ? new Intl.DateTimeFormat(labels.dateLocale, { dateStyle: 'short', timeStyle: 'short' }).format(lastLivePriceUpdate)
+                : null;
+            let statusMessage;
+            if (livePriceStatus === 'updated' && lastQuoteTime) {
+                statusMessage = labels.priceUpdated.replace('{time}', lastQuoteTime);
+            } else if (livePriceStatus === 'unavailable') {
+                statusMessage = lastQuoteTime
+                    ? labels.priceUnavailable.replace('{time}', lastQuoteTime)
+                    : labels.noPreviousQuote;
+            } else {
+                statusMessage = labels[livePriceStatus === 'loading' ? 'priceLoading' : 'priceManual'];
+            }
             statusElement.textContent = statusMessage;
             document.getElementById('refreshPriceBtn').disabled = livePriceRequestInFlight;
         }
@@ -725,17 +759,24 @@
             const revisionAtStart = priceInputRevision;
             livePriceStatus = 'loading';
             updateLivePriceStatus();
+            const abortController = new AbortController();
+            const requestTimeout = window.setTimeout(() => abortController.abort(), 10000);
 
             try {
                 const response = await fetch(livePriceUrl, {
                     headers: { Accept: 'application/json' },
-                    cache: 'no-store'
+                    cache: 'no-store',
+                    signal: abortController.signal
                 });
                 if (!response.ok) throw new Error(`Gold price service returned HTTP ${response.status}.`);
 
                 const quote = await response.json();
                 if (quote.currency !== 'USD' || quote.symbol !== 'XAU' || !Number.isFinite(quote.price) || quote.price <= 0) {
                     throw new Error('Gold price service returned an invalid USD/XAU quote.');
+                }
+                const quoteUpdatedAt = new Date(quote.updatedAt);
+                if (Number.isNaN(quoteUpdatedAt.getTime())) {
+                    throw new Error('Gold price service returned a quote without a valid update time.');
                 }
 
                 const shouldApplyQuote = priceInputRevision === revisionAtStart && (!isManualPrice || manualRefresh);
@@ -744,13 +785,14 @@
                     isManualPrice = false;
                     calculate();
                 }
-                const quoteUpdatedAt = new Date(quote.updatedAt);
-                lastLivePriceUpdate = Number.isNaN(quoteUpdatedAt.getTime()) ? new Date() : quoteUpdatedAt;
+                lastLivePriceUpdate = quoteUpdatedAt;
+                writeStorage(storageKeys.livePriceUpdate, quoteUpdatedAt.toISOString());
                 livePriceStatus = shouldApplyQuote ? 'updated' : 'manual';
             } catch (error) {
                 console.error('Unable to fetch the live gold price.', error);
                 livePriceStatus = 'unavailable';
             } finally {
+                window.clearTimeout(requestTimeout);
                 livePriceRequestInFlight = false;
                 updateLivePriceStatus();
                 window.clearTimeout(livePriceTimer);
@@ -803,12 +845,23 @@
             }
             const ounce = getValidNumber(ouncePrice) ?? 0;
             const enteredWeight = getValidNumber(goldWeight) ?? 0;
-            const weight = convertWeightToGrams(enteredWeight);
             const fee = getValidNumber(workmanshipFee) ?? 0;
-            const pureGramPrice = ounce / 31.1035;
-            const karatGramPrice = pureGramPrice * selectedFactor;
-            const workmanshipTotal = toggleWorkmanship.checked ? fee * weight : 0;
-            const total = (karatGramPrice * weight) + workmanshipTotal;
+            const calculation = GoldCalculator.calculateGoldPrice({
+                ouncePrice: ounce,
+                weight: enteredWeight,
+                weightUnit: selectedWeightUnit,
+                karat: selectedKarat,
+                fee,
+                workmanshipEnabled: toggleWorkmanship.checked
+            });
+            const {
+                weightInGrams: weight,
+                karatFraction,
+                pureGramPrice,
+                karatGramPrice,
+                workmanshipTotal,
+                total
+            } = calculation;
             if (![pureGramPrice, karatGramPrice, workmanshipTotal, total].every(Number.isFinite)) {
                 document.getElementById('pureGramDisplay').textContent = '—';
                 document.getElementById('karatGramDisplay').textContent = '—';
@@ -827,7 +880,7 @@
                 `${translations[currentLanguage].gramPrice} (${translations[currentLanguage].karat} ${selectedKarat})`;
             document.getElementById('totalWorkmanshipDisplay').textContent = formatMoney(workmanshipTotal);
             const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
-            let formula = `($${numberFormat.format(ounce)} ÷ 31.1035) × ${selectedFactor.toFixed(3)} × ${numberFormat.format(weight)}g`;
+            let formula = `($${numberFormat.format(ounce)} ÷ ${GoldCalculator.TROY_OUNCE_IN_GRAMS}) × ${karatFraction.toFixed(4)} × ${numberFormat.format(weight)}g`;
             if (toggleWorkmanship.checked && fee > 0) {
                 formula += ` + ($${numberFormat.format(fee)}/g × ${numberFormat.format(weight)}g)`;
             }
@@ -1011,7 +1064,6 @@
             button.setAttribute('aria-pressed', String(button.dataset.karat === '18'));
             button.addEventListener('click', () => {
                 selectedKarat = Number(button.dataset.karat);
-                selectedFactor = Number(button.dataset.factor);
                 karatButtons.forEach((item) => item.classList.toggle('active', item === button));
                 updateKaratSelection();
                 calculate();
@@ -1122,6 +1174,11 @@
         savedCalculations = Array.isArray(storedCalculations)
             ? storedCalculations.filter((record) => record && typeof record.id === 'string' && Number.isFinite(Number(record.total)))
             : [];
+        const storedLivePriceUpdate = readStorage(storageKeys.livePriceUpdate, null);
+        if (typeof storedLivePriceUpdate === 'string') {
+            const parsedLivePriceUpdate = new Date(storedLivePriceUpdate);
+            if (!Number.isNaN(parsedLivePriceUpdate.getTime())) lastLivePriceUpdate = parsedLivePriceUpdate;
+        }
         applyFormState(storedInputs && typeof storedInputs === 'object'
             ? storedInputs
             : { ounce: '', weight: '', fee: '', workmanshipEnabled: false, karat: 18 });
