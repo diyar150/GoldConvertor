@@ -1,6 +1,6 @@
-# GoldConvertor
+# MyTools
 
-A static Kurdish, Arabic, and English gold price calculator.
+A static multi-page collection of useful tools, including the Gold Calculator and Invoice Maker.
 
 ## Requirements
 
@@ -15,9 +15,20 @@ npm run build
 python3 -m http.server 8000 --directory dist
 ```
 
-Open <http://localhost:8000>. Serve the built `dist/` directory over HTTP; opening the HTML directly as a `file://` URL may prevent browser features from working consistently.
+Open <http://localhost:8000> for the MyTools home page. Open <http://localhost:8000/tools/gold-calculator/> for the calculator. Serve the built `dist/` directory over HTTP; opening the HTML directly as a `file://` URL may prevent browser features from working consistently.
 
 For stylesheet development, run `npm run watch:css` in a separate terminal.
+
+## Add another tool
+
+1. Create a page under `tools/<tool-name>/index.html`.
+2. Link it to `../../styles.css` and `../../site.css` when it needs the shared styles; use paths relative to its page directory.
+3. Add a card linking to `./tools/<tool-name>/` in the tools grid in `index.html`.
+4. Run `npm run check` and verify the new route from the local static server. The build automatically copies all tool pages and assets from `tools/`.
+
+## Invoice Maker
+
+Open <http://localhost:8000/tools/invoice-maker/> to create invoices in Sorani Kurdish, Arabic, or English. Shop details and the logo are stored only in the browser's local storage. The Download PDF action opens the browser print dialog; choose “Save as PDF” to create an A4 PDF with the selected language direction and print-ready styling. WhatsApp sharing opens a pre-filled message; attach the downloaded PDF in the WhatsApp chat to send the file.
 
 ## Test and release check
 

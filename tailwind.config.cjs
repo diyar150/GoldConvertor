@@ -1,5 +1,5 @@
 module.exports = {
-  content: ['./code_artifact.html'],
+  content: ['./index.html', './tools/**/*.html'],
   theme: {
     extend: {
       fontFamily: {

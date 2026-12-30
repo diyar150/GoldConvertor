@@ -16,7 +16,8 @@
     <meta name="twitter:title" content="حسابکەری نرخی ئاڵتوون">
     <meta name="twitter:description" content="نرخی ئاڵتوون بەپێی ئۆنسەی زیندوو، عەیار، گرام و مسقال حساب بکە.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B0D10'/%3E%3Cpath d='M25 25h50l17 25-42 43L8 50z' fill='%23D4AF37'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="stylesheet" href="../../site.css">
     <!-- Google Fonts: Vazirmatn for crisp Kurdish typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -141,6 +142,13 @@
 
     <!-- Main Container -->
     <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
+        <nav class="tool-nav" aria-label="Main navigation">
+            <a class="brand-link" href="../../" aria-label="MyTools home">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                <span>MyTools</span>
+            </a>
+            <a class="back-link" href="../../">All tools <span aria-hidden="true">←</span></a>
+        </nav>
         
         <!-- Header -->
         <header class="relative text-center mb-10">
@@ -380,7 +388,7 @@
         </div>
     </footer>
 
-    <script src="./calculator.js"></script>
+    <script src="../../calculator.js"></script>
     <script>
         const ouncePrice = document.getElementById('ouncePrice');
         const goldWeight = document.getElementById('goldWeight');

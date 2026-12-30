@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f5f8">
+    <meta name="description" content="Create and share a professional invoice in Kurdish, Arabic, or English.">
+    <title>دروستکەری پسووڵە | MyTools</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231a1f2a'/%3E%3Cpath d='M18 45V19h7l7 12 7-12h7v26h-7V30l-7 11-7-11v15z' fill='%23e3bd5a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../../site.css">
+    <link rel="stylesheet" href="./invoice-maker.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="invoice-app" data-mobile-view="edit">
+    <div class="invoice-shell">
+        <nav class="tool-nav" aria-label="Main navigation">
+            <a class="brand-link" href="../../" aria-label="MyTools home">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                <span>MyTools</span>
+            </a>
+            <a class="back-link" href="../../"><span aria-hidden="true">←</span> <span>MyTools</span></a>
+        </nav>
+
+        <header class="invoice-head">
+            <div class="invoice-heading-group">
+                <p class="invoice-eyebrow" data-i18n="eyebrow">دروستکەری پسووڵە</p>
+                <h1 data-i18n="eyebrow">دروستکەری پسووڵە</h1>
+                <p class="invoice-subtitle" data-i18n="subtitle">پسووڵەیەکی پیشەیی لە کەمتر لە ٣٠ چرکەدا دروست بکە.</p>
+            </div>
+            <div class="language-control" role="group" aria-labelledby="language-label">
+                <span class="language-control-label" id="language-label" data-i18n="language">زمان</span>
+                <button type="button" data-language="ku" aria-pressed="true">KU</button>
+                <button type="button" data-language="ar" aria-pressed="false">AR</button>
+                <button type="button" data-language="en" aria-pressed="false">EN</button>
+            </div>
+        </header>
+
+        <div class="mobile-tabs" role="tablist" aria-label="Invoice editor and preview">
+            <button type="button" id="edit-tab" role="tab" aria-controls="editor-panel" aria-selected="true" data-i18n="editTab">زانیاریی پسووڵە</button>
+            <button type="button" id="preview-tab" role="tab" aria-controls="preview-panel" aria-selected="false" data-i18n="previewTab">پێشبینین</button>
+        </div>
+
+        <main class="invoice-layout">
+            <form class="editor-panel" id="invoice-form" autocomplete="on" role="tabpanel" aria-labelledby="edit-tab">
+                <p class="invoice-error" id="invoice-error" role="alert" hidden></p>
+                <section class="editor-card" aria-labelledby="business-heading">
+                    <h2 class="editor-card-heading" id="business-heading"><span class="heading-index">01</span><span data-i18n="businessHeading">زانیاریی دوکان</span></h2>
+                    <div class="logo-control">
+                        <div class="logo-preview">
+                            <img id="editor-logo" alt="" hidden>
+                            <span id="logo-placeholder" aria-hidden="true">+</span>
+                        </div>
+                        <div>
+                            <div class="field"><span data-i18n="logo">لۆگۆی دوکان</span></div>
+                            <div class="logo-actions">
+                                <label for="logo-file" data-i18n="uploadLogo">بارکردنی لۆگۆ</label>
+                                <button class="text-button" type="button" id="remove-logo" data-i18n="removeLogo">سڕینەوەی لۆگۆ</button>
+                                <input class="sr-only" type="file" id="logo-file" accept="image/png,image/jpeg,image/webp">
+                            </div>
+                            <p class="logo-hint" data-i18n="logoHint">PNG، JPG یان WebP · تا ١ مێگابایت</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <label class="field field-full">
+                            <span data-i18n="businessName">ناوی دوکان / کۆمپانیا</span>
+                            <input id="business-name" type="text" maxlength="100" autocomplete="organization" data-i18n-placeholder="businessNamePlaceholder" placeholder="ناوی دوکانەکەت">
+                        </label>
+                        <label class="field">
+                            <span data-i18n="phone">ژمارەی تەلەفۆنی دوکان</span>
+                            <input id="business-phone" type="tel" maxlength="30" autocomplete="tel">
+                        </label>
+                        <label class="field">
+                            <span data-i18n="currency">دراوی بنەڕەتی</span>
+                            <select id="currency">
+                                <option value="IQD">IQD · د.ع</option>
+                                <option value="USD">USD · $</option>
+                            </select>
+                        </label>
+                        <label class="field field-full">
+                            <span data-i18n="address">ناونیشان</span>
+                            <input id="business-address" type="text" maxlength="160" autocomplete="street-address" data-i18n-placeholder="addressPlaceholder" placeholder="شار، گەڕەک، شەقام">
+                        </label>
+                    </div>
+                </section>
+
+                <section class="editor-card" aria-labelledby="invoice-heading">
+                    <h2 class="editor-card-heading" id="invoice-heading"><span class="heading-index">02</span><span data-i18n="invoiceHeading">زانیاریی پسووڵە</span></h2>
+                    <div class="form-grid">
+                        <label class="field">
+                            <span data-i18n="invoiceNumber">ژمارەی پسووڵە</span>
+                            <input id="invoice-number" type="text" maxlength="40" value="INV-1001" dir="ltr">
+                        </label>
+                        <label class="field">
+                            <span data-i18n="date">بەروار</span>
+                            <input id="invoice-date" type="date">
+                        </label>
+                    </div>
+                </section>
+
+                <section class="editor-card" aria-labelledby="customer-heading">
+                    <h2 class="editor-card-heading" id="customer-heading"><span class="heading-index">03</span><span data-i18n="customerHeading">زانیاریی کڕیار</span></h2>
+                    <div class="form-grid">
+                        <label class="field field-full">
+                            <span data-i18n="customerName">ناوی کڕیار</span>
+                            <input id="customer-name" type="text" maxlength="100" autocomplete="name" data-i18n-placeholder="customerNamePlaceholder" placeholder="ناوی کڕیار">
+                        </label>
+                        <label class="field field-full">
+                            <span data-i18n="customerPhone">ژمارەی مۆبایلی کڕیار</span>
+                            <input id="customer-phone" type="tel" maxlength="30" inputmode="tel" autocomplete="tel">
+                            <span class="field-hint" data-i18n="customerPhoneHint">بۆ ناردنی پوختەی پسووڵە لە WhatsApp.</span>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="editor-card" aria-labelledby="items-heading">
+                    <h2 class="editor-card-heading" id="items-heading"><span class="heading-index">04</span><span data-i18n="itemsHeading">کاڵاکان</span></h2>
+                    <div class="item-list" id="item-list"></div>
+                    <button class="secondary-button" type="button" id="add-item"><span aria-hidden="true">+</span><span data-i18n="addItem">زیادکردنی کاڵا</span></button>
+                </section>
+
+                <section class="editor-card" aria-labelledby="financial-heading">
+                    <h2 class="editor-card-heading" id="financial-heading"><span class="heading-index">05</span><span data-i18n="financialHeading">پوختەی پارە</span></h2>
+                    <div class="financial-controls">
+                        <label class="field">
+                            <span data-i18n="discount">داشکاندن</span>
+                            <input id="discount-value" type="number" min="0" step="any" inputmode="decimal">
+                        </label>
+                        <label class="field">
+                            <span class="sr-only" data-i18n="discount">داشکاندن</span>
+                            <select id="discount-type">
+                                <option value="amount" data-i18n="discountAmount">بڕ</option>
+                                <option value="percent" data-i18n="discountPercent">لە سەدا</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span data-i18n="notes">تێبینی / مەرجەکان</span>
+                        <textarea id="notes" maxlength="500" data-i18n-placeholder="notesPlaceholder" placeholder="سوپاس بۆ سەردانەکەت"></textarea>
+                    </label>
+                    <div class="financial-total">
+                        <span><span data-i18n="subtotal">کۆی لاوەکی</span> · <output id="form-subtotal"></output></span>
+                        <strong><span data-i18n="total">کۆی گشتی</span> · <output id="form-total"></output></strong>
+                    </div>
+                </section>
+            </form>
+
+            <section class="preview-panel" id="preview-panel" aria-labelledby="preview-heading" role="tabpanel">
+                <div class="preview-panel-heading">
+                    <h2 id="preview-heading" data-i18n="previewHeading">پێشبینینی پسووڵە</h2>
+                    <div class="preview-actions">
+                        <button class="primary-button" type="button" id="download-pdf"><span class="button-icon" aria-hidden="true">↓</span><span data-i18n="downloadPdf">داگرتنی PDF</span></button>
+                        <button class="whatsapp-button" type="button" id="send-whatsapp"><span class="button-icon" aria-hidden="true">↗</span><span data-i18n="sendWhatsapp">ناردن لە WhatsApp</span></button>
+                        <button class="new-invoice-button" type="button" id="new-invoice"><span aria-hidden="true">＋</span><span data-i18n="newInvoice">پسووڵەی نوێ</span></button>
+                    </div>
+                </div>
+                <p class="print-hint" data-i18n="printHint">لە پەنجەرەی چاپکردندا «Save as PDF» هەڵبژێرە.</p>
+
+                <div class="preview-canvas">
+                    <article class="invoice-paper" id="invoice-paper" aria-label="Invoice preview" data-i18n-aria="previewHeading">
+                        <header class="invoice-paper-header">
+                            <div class="paper-shop">
+                                <img class="paper-logo" id="preview-logo" alt="" hidden>
+                                <span class="paper-logo-placeholder" id="preview-logo-placeholder" aria-hidden="true">M</span>
+                                <div class="paper-shop-info">
+                                    <h2 id="preview-shop-name">ناوی دوکان</h2>
+                                    <p id="preview-shop-phone"></p>
+                                    <p id="preview-shop-address"></p>
+                                </div>
+                            </div>
+                            <div class="paper-title-block">
+                                <span data-i18n="invoiceLabel">پسووڵە</span>
+                                <h1 id="preview-invoice-number" dir="ltr">INV-1001</h1>
+                            </div>
+                        </header>
+
+                        <div class="paper-meta">
+                            <div class="paper-meta-block">
+                                <span data-i18n="dateLabel">بەروار</span>
+                                <strong id="preview-date"></strong>
+                            </div>
+                            <div class="paper-meta-block">
+                                <span data-i18n="invoiceNumber">ژمارەی پسووڵە</span>
+                                <strong id="preview-invoice-number-copy" dir="ltr"></strong>
+                            </div>
+                        </div>
+
+                        <section class="paper-customer">
+                            <h3 data-i18n="billTo">پسووڵە بۆ</h3>
+                            <p id="preview-customer-name"></p>
+                            <span id="preview-customer-phone"></span>
+                        </section>
+
+                        <table class="paper-items" id="preview-table" hidden>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="item">کاڵا</th>
+                                    <th data-i18n="quantity">بڕ</th>
+                                    <th data-i18n="unitPrice">نرخی یەکە</th>
+                                    <th data-i18n="rowTotal">کۆی ڕیز</th>
+                                </tr>
+                            </thead>
+                            <tbody id="preview-items"></tbody>
+                        </table>
+                        <p class="paper-empty" id="preview-empty" data-i18n="noItems">کاڵاکان لێرە دەردەکەون.</p>
+
+                        <div class="paper-bottom">
+                            <p class="paper-notes" id="preview-notes"></p>
+                            <div class="paper-summary">
+                                <div class="paper-summary-row">
+                                    <span data-i18n="subtotal">کۆی لاوەکی</span>
+                                    <strong id="preview-subtotal" dir="ltr"></strong>
+                                </div>
+                                <div class="paper-summary-row" id="preview-discount-row" hidden>
+                                    <span data-i18n="discountLine">داشکاندن</span>
+                                    <strong id="preview-discount" dir="ltr"></strong>
+                                </div>
+                                <div class="paper-summary-row paper-grand-total">
+                                    <span data-i18n="total">کۆی گشتی</span>
+                                    <strong id="preview-total" dir="ltr"></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <footer class="paper-watermark">
+                            <a href="https://hiload.co" target="_blank" rel="noopener noreferrer" data-i18n="watermark" data-i18n-aria="hiLoadAria">دروستکراوە لەلایەن هایلۆد</a>
+                        </footer>
+                    </article>
+                </div>
+            </section>
+        </main>
+
+        <aside class="upgrade-banner">
+            <span data-i18n="cta">پێویستت بە کۆگا، ژمێریاری و پسووڵەی ئۆتۆماتیکی هەیە؟</span>
+            <a href="https://hiload.co" target="_blank" rel="noopener noreferrer" data-i18n="tryHiload">HiLoad تاقی بکەرەوە</a>
+        </aside>
+        <footer class="invoice-footer" data-i18n="footer">زانیارییەکانت بە شێوەی خۆجێیی لەسەر ئەم ئامێرە دەپارێزرێن.</footer>
+    </div>
+
+    <div class="invoice-toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./invoice-maker.js"></script>
+</body>
+</html>
