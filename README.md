@@ -28,7 +28,7 @@ For stylesheet development, run `npm run watch:css` in a separate terminal.
 
 ## Invoice Maker
 
-Open <http://localhost:8000/tools/invoice-maker/> to create invoices in Sorani Kurdish, Arabic, or English. Shop details and the logo are stored only in the browser's local storage. The Download PDF action opens the browser print dialog; choose “Save as PDF” to create an A4 PDF with the selected language direction and print-ready styling. WhatsApp sharing opens a pre-filled message; attach the downloaded PDF in the WhatsApp chat to send the file.
+Open <http://localhost:8000/tools/invoice-maker/> to create invoices in Sorani Kurdish, Arabic, or English. Shop details and the logo are stored only in the browser's local storage. Save PDF exports an A4 PDF directly, and Save image downloads a high-resolution PNG. The PDF is rendered from the invoice image to preserve Kurdish/Arabic fonts and layout, so its text is not selectable. On browsers that support file sharing, Send via WhatsApp opens the native share sheet with the invoice image attached; otherwise it opens a pre-filled WhatsApp message and prompts the user to attach the downloaded image. The PDF/image renderer is bundled locally in the build, so invoice data is not sent to a third party.
 
 ## Test and release check
 

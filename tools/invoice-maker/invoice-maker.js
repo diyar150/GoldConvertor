@@ -14,6 +14,8 @@
     };
     const DEFAULT_INVOICE_NUMBER = 1001;
     const MAX_LOGO_SIZE = 1024 * 1024;
+    const EXPORT_WIDTH = 794;
+    const EXPORT_HEIGHT = Math.floor(EXPORT_WIDTH * 297 / 210);
 
     const translations = {
         ku: {
@@ -64,15 +66,17 @@
             billTo: 'پسووڵە بۆ',
             noItems: 'کاڵاکان لێرە دەردەکەون.',
             downloadPdf: 'داگرتنی PDF',
-            printHint: 'لە پەنجەرەی چاپکردندا «Save as PDF» هەڵبژێرە.',
+            printHint: 'PDF و وێنەکە ڕاستەوخۆ دابگرە؛ لە مۆبایل بە WhatsApp هاوبەشی بکە.',
             sendWhatsapp: 'ناردن لە WhatsApp',
+            downloadImage: 'پاشەکەوتکردنی وێنە',
             newInvoice: 'پسووڵەی نوێ',
             cta: 'پێویستت بە کۆگا، ژمێریاری و پسووڵەی ئۆتۆماتیکی هەیە؟',
             tryHiload: 'HiLoad تاقی بکەرەوە',
             footer: 'زانیارییەکانت بە شێوەی خۆجێیی لەسەر ئەم ئامێرە دەپارێزرێن.',
             watermark: 'دروستکراوە لەلایەن هایلۆد',
             whatsappMessage: 'سڵاو {customer}، پسووڵەی {invoice} لە {shop}. کۆی گشتی: {total}. تکایە فایلەکە لەگەڵ پەیامەکە بنێرە.',
-            attachReminder: 'WhatsApp ئامادەیە. بۆ ناردنی فایل، PDF ـەکە لە پەیامەکەدا هاوپێچ بکە.',
+            attachReminder: 'بۆ ناردنی فایل لە WhatsApp، وێنەکە دابگرە و لە گفتوگۆکەدا هاوپێچی بکە.',
+            whatsappShared: 'پسووڵەکە ئامادەیە؛ WhatsApp لە لیستی هاوبەشکردندا هەڵبژێرە.',
             popupBlocked: 'تکایە ڕێگە بە پەنجەرەی نوێ بدە بۆ کردنەوەی WhatsApp و دووبارە هەوڵ بدەوە.',
             invalidAmounts: 'تکایە بڕ و نرخەکان بپشکنە؛ ژمارەی نادروست یان زۆر گەورە هەیە.',
             invoiceNumberLimit: 'ژمارەی پسووڵەی نوێ دروست نەکرا؛ ژمارەکە زۆر گەورەیە.',
@@ -82,7 +86,10 @@
             logoLarge: 'قەبارەی لۆگۆ دەبێت کەمتر لە ١ مێگابایت بێت.',
             storageError: 'زانیارییەکان پاشەکەوت نەکران. بیرگەی وێبگەکەت پڕە یان داخراوە.',
             logoRemoved: 'لۆگۆ سڕایەوە.',
-            pdfReady: 'لە پەنجەرەی چاپکردندا «Save as PDF» هەڵبژێرە بۆ پاشەکەوتکردن.',
+            pdfDownloaded: 'PDF ـەکە دابەزێنرا.',
+            imageDownloaded: 'وێنەی پسووڵەکە دابەزێنرا.',
+            exportPreparing: 'فایلی پسووڵە ئامادە دەکرێت...',
+            exportFailed: 'دروستکردنی فایل سەرکەوتوو نەبوو؛ دووبارە هەوڵ بدەوە.',
             invoiceReset: 'پسووڵەیەکی نوێ ئامادە کرا.',
             dateLabel: 'بەروار',
             shopLabel: 'ناوی دوکان',
@@ -140,15 +147,17 @@
             billTo: 'فاتورة إلى',
             noItems: 'ستظهر الأصناف هنا.',
             downloadPdf: 'تنزيل PDF',
-            printHint: 'اختر «Save as PDF» من نافذة الطباعة.',
+            printHint: 'نزّل الفاتورة كـ PDF أو صورة، وشارك الصورة عبر واتساب من الهاتف.',
             sendWhatsapp: 'إرسال عبر واتساب',
+            downloadImage: 'حفظ كصورة',
             newInvoice: 'فاتورة جديدة',
             cta: 'هل تحتاج إلى المخزون والمحاسبة والفواتير الآلية؟',
             tryHiload: 'جرّب HiLoad',
             footer: 'تُحفظ بياناتك محلياً على هذا الجهاز.',
             watermark: 'تم الإنشاء بواسطة هايلود',
             whatsappMessage: 'مرحباً {customer}، فاتورتك رقم {invoice} من {shop}. الإجمالي: {total}. يرجى إرفاق ملف الفاتورة مع الرسالة.',
-            attachReminder: 'واتساب جاهز. أرفق ملف PDF في المحادثة لإرسال الفاتورة.',
+            attachReminder: 'لإرسالها عبر واتساب، نزّل صورة الفاتورة وأرفقها في المحادثة.',
+            whatsappShared: 'الفاتورة جاهزة؛ اختر واتساب من قائمة المشاركة.',
             popupBlocked: 'اسمح بفتح النوافذ المنبثقة لفتح واتساب، ثم حاول مرة أخرى.',
             invalidAmounts: 'تحقق من الكميات والأسعار؛ يوجد رقم غير صالح أو كبير جداً.',
             invoiceNumberLimit: 'تعذر إنشاء رقم فاتورة جديد؛ الرقم كبير جداً.',
@@ -158,7 +167,10 @@
             logoLarge: 'يجب ألا يتجاوز حجم الشعار ١ ميغابايت.',
             storageError: 'تعذر حفظ البيانات. قد تكون مساحة التخزين ممتلئة أو غير متاحة.',
             logoRemoved: 'تمت إزالة الشعار.',
-            pdfReady: 'اختر «Save as PDF» من نافذة الطباعة لحفظ الفاتورة.',
+            pdfDownloaded: 'تم تنزيل ملف PDF.',
+            imageDownloaded: 'تم تنزيل صورة الفاتورة.',
+            exportPreparing: 'جارٍ تجهيز ملف الفاتورة...',
+            exportFailed: 'تعذر إنشاء الملف. حاول مرة أخرى.',
             invoiceReset: 'تم تجهيز فاتورة جديدة.',
             dateLabel: 'التاريخ',
             shopLabel: 'المتجر',
@@ -216,15 +228,17 @@
             billTo: 'Bill to',
             noItems: 'Your items will appear here.',
             downloadPdf: 'Download PDF',
-            printHint: 'Choose “Save as PDF” in the print dialog.',
+            printHint: 'Download the invoice as a PDF or image. Share the image through WhatsApp on mobile.',
             sendWhatsapp: 'Send via WhatsApp',
+            downloadImage: 'Save image',
             newInvoice: 'New invoice',
             cta: 'Need inventory, accounting, and automated invoices?',
             tryHiload: 'Try HiLoad',
             footer: 'Your data stays stored locally on this device.',
             watermark: 'Created by HiLoad',
             whatsappMessage: 'Hello {customer}, invoice {invoice} from {shop}. Grand total: {total}. Please find the invoice attached.',
-            attachReminder: 'WhatsApp is ready. Attach the PDF in the chat to send the invoice.',
+            attachReminder: 'To send it on WhatsApp, download the invoice image and attach it in the chat.',
+            whatsappShared: 'Invoice ready; choose WhatsApp from the share sheet.',
             popupBlocked: 'Allow pop-ups to open WhatsApp, then try again.',
             invalidAmounts: 'Check the quantities and prices; a value is invalid or too large.',
             invoiceNumberLimit: 'Could not create a new invoice number; the number is too large.',
@@ -234,7 +248,10 @@
             logoLarge: 'The logo must be smaller than 1 MB.',
             storageError: 'Your details could not be saved. Storage may be full or unavailable.',
             logoRemoved: 'Logo removed.',
-            pdfReady: 'Choose “Save as PDF” in the print dialog to save your invoice.',
+            pdfDownloaded: 'PDF downloaded.',
+            imageDownloaded: 'Invoice image downloaded.',
+            exportPreparing: 'Preparing invoice file...',
+            exportFailed: 'Could not create the file. Please try again.',
             invoiceReset: 'A new invoice is ready.',
             dateLabel: 'Date',
             shopLabel: 'Shop',
@@ -329,10 +346,10 @@
             language: 'ku',
             business: { name: '', phone: '', address: '', logo: '', currency: 'IQD' },
             items: [{ name: '', quantity: 1, unitPrice: 0 }],
-            invoiceNumber: DEFAULT_INVOICE_NUMBER,
-            afterPrintTitle: null
+            invoiceNumber: DEFAULT_INVOICE_NUMBER
         };
         let toastTimer;
+        let exportInProgress = false;
 
         function toast(message) {
             const element = $('#toast');
@@ -495,10 +512,12 @@
             const calculation = getCalculation();
             const currency = $('#currency').value;
             const visibleRows = calculation ? calculation.rows.filter((row) => row.name) : [];
+            const actionsDisabled = !calculation || exportInProgress;
             $('#invoice-error').hidden = Boolean(calculation);
             $('#invoice-error').textContent = calculation ? '' : copy.invalidAmounts;
-            $('#download-pdf').disabled = !calculation;
-            $('#send-whatsapp').disabled = !calculation;
+            $('#download-pdf').disabled = actionsDisabled;
+            $('#download-image').disabled = actionsDisabled;
+            $('#send-whatsapp').disabled = actionsDisabled;
             $('#preview-shop-name').textContent = state.business.name || copy.shopLabel;
             $('#preview-shop-phone').textContent = state.business.phone;
             $('#preview-shop-address').textContent = state.business.address;
@@ -611,29 +630,171 @@
             return state.invoiceNumber;
         }
 
-        function openPdfDialog() {
+        function invoiceFilename(extension) {
+            const filenameNumber = invoiceDisplayNumber()
+                .replace(/[^a-zA-Z0-9_-]+/g, '-')
+                .replace(/^-+|-+$/g, '') || String(state.invoiceNumber);
+            return `Invoice-${filenameNumber}.${extension}`;
+        }
+
+        function createExportPaper() {
+            const paper = $('#invoice-paper').cloneNode(true);
+            paper.dir = document.documentElement.dir;
+            Object.assign(paper.style, {
+                width: `${EXPORT_WIDTH}px`,
+                minHeight: `${EXPORT_HEIGHT}px`,
+                height: 'auto',
+                maxWidth: 'none',
+                padding: '60px',
+                borderRadius: '0',
+                boxShadow: 'none'
+            });
+            paper.querySelectorAll('tr').forEach((row) => {
+                row.style.breakInside = 'avoid';
+                row.style.pageBreakInside = 'avoid';
+            });
+            return paper;
+        }
+
+        function invoiceExportOptions(filename) {
+            return {
+                margin: 0,
+                filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                enableLinks: true,
+                pagebreak: { mode: ['css', 'legacy'] },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    windowWidth: EXPORT_WIDTH,
+                    windowHeight: Math.max(EXPORT_HEIGHT, document.documentElement.scrollHeight),
+                    onclone(clonedDocument) {
+                        const paper = clonedDocument.querySelector('#invoice-paper');
+                        if (!paper) throw new Error('Could not prepare the invoice for export.');
+                        paper.querySelectorAll('tr').forEach((row) => {
+                            row.style.breakInside = 'avoid';
+                            row.style.pageBreakInside = 'avoid';
+                        });
+                    }
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+        }
+
+        async function renderInvoiceCanvas() {
+            if (typeof root.html2pdf !== 'function') {
+                throw new Error('The invoice export library did not load.');
+            }
+            if (document.fonts && document.fonts.ready) await document.fonts.ready;
+            const worker = root.html2pdf()
+                .set(invoiceExportOptions(invoiceFilename('pdf')))
+                .from(createExportPaper());
+            return worker.toCanvas().get('canvas');
+        }
+
+        function canvasToBlob(canvas, type) {
+            return new Promise((resolve, reject) => {
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        reject(new Error('The invoice image could not be encoded.'));
+                        return;
+                    }
+                    resolve(blob);
+                }, type);
+            });
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = root.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.hidden = true;
+            try {
+                document.body.append(link);
+                link.click();
+            } finally {
+                link.remove();
+                root.setTimeout(() => root.URL.revokeObjectURL(url), 1000);
+            }
+        }
+
+        function setExportInProgress(value) {
+            exportInProgress = value;
+            updatePreview();
+        }
+
+        function canShareInvoiceFile() {
+            if (
+                !root.navigator
+                || typeof root.navigator.share !== 'function'
+                || typeof root.navigator.canShare !== 'function'
+                || typeof root.File !== 'function'
+            ) {
+                return false;
+            }
+            try {
+                const file = new root.File([''], invoiceFilename('png'), { type: 'image/png' });
+                return root.navigator.canShare({ files: [file] });
+            } catch (error) {
+                console.warn('Unable to check invoice file-sharing support.', error);
+                return false;
+            }
+        }
+
+        async function downloadInvoicePdf() {
             const copy = translations[state.language];
             if (!getCalculation()) {
                 toast(copy.invalidAmounts);
                 return;
             }
-            state.afterPrintTitle = document.title;
-            const filenameNumber = invoiceDisplayNumber()
-                .replace(/[^a-zA-Z0-9_-]+/g, '-')
-                .replace(/^-+|-+$/g, '') || String(state.invoiceNumber);
-            document.title = `Invoice-${filenameNumber}`;
-            toast(copy.pdfReady);
-            if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(() => root.print()).catch((error) => {
-                    console.error('Unable to prepare invoice fonts for printing.', error);
-                    root.print();
-                });
-            } else {
-                root.print();
+            setExportInProgress(true);
+            toast(copy.exportPreparing);
+            try {
+                if (typeof root.html2pdf !== 'function') {
+                    throw new Error('The invoice export library did not load.');
+                }
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                const blob = await root.html2pdf()
+                    .set(invoiceExportOptions(invoiceFilename('pdf')))
+                    .from(createExportPaper())
+                    .outputPdf('blob');
+                if (!(blob instanceof root.Blob) || !blob.size) {
+                    throw new Error('The invoice PDF was empty.');
+                }
+                downloadBlob(blob, invoiceFilename('pdf'));
+                toast(copy.pdfDownloaded);
+            } catch (error) {
+                console.error('Unable to generate the invoice PDF.', error);
+                toast(copy.exportFailed);
+            } finally {
+                setExportInProgress(false);
             }
         }
 
-        function sendWhatsapp() {
+        async function downloadInvoiceImage() {
+            const copy = translations[state.language];
+            if (!getCalculation()) {
+                toast(copy.invalidAmounts);
+                return;
+            }
+            setExportInProgress(true);
+            toast(copy.exportPreparing);
+            try {
+                const canvas = await renderInvoiceCanvas();
+                const blob = await canvasToBlob(canvas, 'image/png');
+                downloadBlob(blob, invoiceFilename('png'));
+                toast(copy.imageDownloaded);
+            } catch (error) {
+                console.error('Unable to generate the invoice image.', error);
+                toast(copy.exportFailed);
+            } finally {
+                setExportInProgress(false);
+            }
+        }
+
+        async function sendWhatsapp() {
             const copy = translations[state.language];
             const calculation = getCalculation();
             if (!calculation) {
@@ -658,7 +819,31 @@
                 .replace('{invoice}', invoiceDisplayNumber())
                 .replace('{shop}', state.business.name || copy.shopLabel)
                 .replace('{total}', formatMoney(calculation.total, $('#currency').value, state.language));
-            const whatsappWindow = root.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+            const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            if (canShareInvoiceFile()) {
+                setExportInProgress(true);
+                toast(copy.exportPreparing);
+                try {
+                    const canvas = await renderInvoiceCanvas();
+                    const image = await canvasToBlob(canvas, 'image/png');
+                    const file = new root.File([image], invoiceFilename('png'), { type: 'image/png' });
+                    if (root.navigator.canShare({ files: [file] })) {
+                        await root.navigator.share({
+                            files: [file],
+                            title: `Invoice ${invoiceDisplayNumber()}`,
+                            text: message
+                        });
+                        toast(copy.whatsappShared);
+                        return;
+                    }
+                } catch (error) {
+                    if (error.name === 'AbortError') return;
+                    console.error('Unable to share the invoice image.', error);
+                } finally {
+                    setExportInProgress(false);
+                }
+            }
+            const whatsappWindow = root.open(whatsappUrl, '_blank');
             if (!whatsappWindow) {
                 toast(copy.popupBlocked);
                 return;
@@ -779,13 +964,10 @@
             document.body.dataset.mobileView = 'preview';
             translatePage();
         });
-        $('#download-pdf').addEventListener('click', openPdfDialog);
+        $('#download-pdf').addEventListener('click', downloadInvoicePdf);
+        $('#download-image').addEventListener('click', downloadInvoiceImage);
         $('#send-whatsapp').addEventListener('click', sendWhatsapp);
         $('#new-invoice').addEventListener('click', resetInvoice);
-        root.addEventListener('afterprint', () => {
-            if (state.afterPrintTitle) document.title = state.afterPrintTitle;
-            state.afterPrintTitle = null;
-        });
     }
 
     return Object.freeze({ calculateInvoice, normalizeWhatsappPhone, nextInvoiceNumber, formatMoney, initialize });

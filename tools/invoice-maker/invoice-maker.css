@@ -10,6 +10,10 @@
     --invoice-font: "Vazirmatn", "Noto Sans Arabic", "Segoe UI", sans-serif;
 }
 
+html.invoice-document {
+    min-width: 0;
+}
+
 .invoice-app {
     min-height: 100vh;
     color: var(--invoice-ink);
@@ -804,6 +808,14 @@
     border: 0;
 }
 
+.invoice-app input.sr-only {
+    width: 1px;
+    height: 1px;
+    min-height: 1px;
+    padding: 0;
+    border: 0;
+}
+
 .invoice-app :focus-visible {
     outline: 2px solid var(--invoice-accent);
     outline-offset: 3px;
@@ -1032,6 +1044,35 @@
 
     .paper-summary {
         width: 100%;
+    }
+}
+
+@media screen and (max-width: 440px) {
+    .paper-items {
+        table-layout: fixed;
+    }
+
+    .paper-items th,
+    .paper-items td {
+        padding: 0.35rem 0.12rem;
+    }
+
+    .paper-items td[dir="ltr"] {
+        white-space: nowrap;
+        font-size: 0.58rem;
+    }
+
+    .paper-items th:first-child {
+        width: 32%;
+    }
+
+    .paper-items th:nth-child(2) {
+        width: 10%;
+    }
+
+    .paper-items th:nth-child(3),
+    .paper-items th:last-child {
+        width: 29%;
     }
 }
 
