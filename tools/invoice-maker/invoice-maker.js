@@ -86,8 +86,9 @@
             logoLarge: 'قەبارەی لۆگۆ دەبێت کەمتر لە ١ مێگابایت بێت.',
             storageError: 'زانیارییەکان پاشەکەوت نەکران. بیرگەی وێبگەکەت پڕە یان داخراوە.',
             logoRemoved: 'لۆگۆ سڕایەوە.',
-            pdfDownloaded: 'PDF ـەکە دابەزێنرا.',
-            imageDownloaded: 'وێنەی پسووڵەکە دابەزێنرا.',
+            pdfDownloaded: 'PDF ـەکە ئامادەیە؛ ئەگەر دابەزینی دەستی پێ نەکرد، لێرە کلیک بکە.',
+            imageDownloaded: 'وێنەی پسووڵەکە ئامادەیە؛ ئەگەر دابەزینی دەستی پێ نەکرد، لێرە کلیک بکە.',
+            downloadFallback: 'بۆ دابەزاندنی فایل لێرە کلیک بکە.',
             exportPreparing: 'فایلی پسووڵە ئامادە دەکرێت...',
             exportFailed: 'دروستکردنی فایل سەرکەوتوو نەبوو؛ دووبارە هەوڵ بدەوە.',
             invoiceReset: 'پسووڵەیەکی نوێ ئامادە کرا.',
@@ -167,8 +168,9 @@
             logoLarge: 'يجب ألا يتجاوز حجم الشعار ١ ميغابايت.',
             storageError: 'تعذر حفظ البيانات. قد تكون مساحة التخزين ممتلئة أو غير متاحة.',
             logoRemoved: 'تمت إزالة الشعار.',
-            pdfDownloaded: 'تم تنزيل ملف PDF.',
-            imageDownloaded: 'تم تنزيل صورة الفاتورة.',
+            pdfDownloaded: 'ملف PDF جاهز. إذا لم يبدأ التنزيل، انقر على الرابط أدناه.',
+            imageDownloaded: 'صورة الفاتورة جاهزة. إذا لم يبدأ التنزيل، انقر على الرابط أدناه.',
+            downloadFallback: 'انقر هنا لتنزيل الملف.',
             exportPreparing: 'جارٍ تجهيز ملف الفاتورة...',
             exportFailed: 'تعذر إنشاء الملف. حاول مرة أخرى.',
             invoiceReset: 'تم تجهيز فاتورة جديدة.',
@@ -248,8 +250,9 @@
             logoLarge: 'The logo must be smaller than 1 MB.',
             storageError: 'Your details could not be saved. Storage may be full or unavailable.',
             logoRemoved: 'Logo removed.',
-            pdfDownloaded: 'PDF downloaded.',
-            imageDownloaded: 'Invoice image downloaded.',
+            pdfDownloaded: 'PDF is ready. If the download did not start, use the link below.',
+            imageDownloaded: 'Invoice image is ready. If the download did not start, use the link below.',
+            downloadFallback: 'Click here to download the file.',
             exportPreparing: 'Preparing invoice file...',
             exportFailed: 'Could not create the file. Please try again.',
             invoiceReset: 'A new invoice is ready.',
@@ -350,6 +353,8 @@
         };
         let toastTimer;
         let exportInProgress = false;
+        let activeDownloadUrl = null;
+        let downloadFallbackTimer;
 
         function toast(message) {
             const element = $('#toast');
@@ -705,19 +710,51 @@
             });
         }
 
+        function clearDownloadFallback() {
+            root.clearTimeout(downloadFallbackTimer);
+            downloadFallbackTimer = null;
+            $('#download-fallback').hidden = true;
+            $('#download-fallback').removeAttribute('href');
+            $('#download-fallback').removeAttribute('download');
+            if (activeDownloadUrl) {
+                root.URL.revokeObjectURL(activeDownloadUrl);
+                activeDownloadUrl = null;
+            }
+        }
+
         function downloadBlob(blob, filename) {
+            clearDownloadFallback();
             const url = root.URL.createObjectURL(blob);
+            activeDownloadUrl = url;
+            const fallbackLink = $('#download-fallback');
+            fallbackLink.href = url;
+            fallbackLink.download = filename;
+            fallbackLink.hidden = false;
             const link = document.createElement('a');
             link.href = url;
             link.download = filename;
-            link.hidden = true;
+            link.tabIndex = -1;
+            link.setAttribute('aria-hidden', 'true');
+            Object.assign(link.style, {
+                position: 'fixed',
+                insetInlineStart: '0',
+                top: '0',
+                width: '1px',
+                height: '1px',
+                opacity: '0',
+                pointerEvents: 'none',
+                zIndex: '-1'
+            });
             try {
                 document.body.append(link);
                 link.click();
-            } finally {
+            } catch (error) {
                 link.remove();
-                root.setTimeout(() => root.URL.revokeObjectURL(url), 1000);
+                clearDownloadFallback();
+                throw error;
             }
+            root.setTimeout(() => link.remove(), 1000);
+            downloadFallbackTimer = root.setTimeout(clearDownloadFallback, 5 * 60 * 1000);
         }
 
         function setExportInProgress(value) {
@@ -749,6 +786,7 @@
                 toast(copy.invalidAmounts);
                 return;
             }
+            clearDownloadFallback();
             setExportInProgress(true);
             toast(copy.exportPreparing);
             try {
@@ -779,6 +817,7 @@
                 toast(copy.invalidAmounts);
                 return;
             }
+            clearDownloadFallback();
             setExportInProgress(true);
             toast(copy.exportPreparing);
             try {
@@ -853,6 +892,7 @@
         }
 
         function resetInvoice() {
+            clearDownloadFallback();
             try {
                 allocateInvoiceNumber(currentInvoiceNumber());
             } catch (error) {

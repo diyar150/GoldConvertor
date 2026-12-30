@@ -796,6 +796,24 @@ html.invoice-document {
     opacity: 1;
 }
 
+.download-fallback {
+    display: inline-flex;
+    margin-block: 0 1rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--invoice-accent);
+    border-radius: 0.65rem;
+    color: var(--invoice-accent);
+    background: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.download-fallback[hidden] {
+    display: none;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
