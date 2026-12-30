@@ -1,10 +1,21 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 const {
     calculateInvoice,
     nextInvoiceNumber,
     normalizeWhatsappPhone
 } = require('../tools/invoice-maker/invoice-maker.js');
+
+test('ships the PDF renderer beside the invoice page for static hosting', () => {
+    const invoiceDirectory = path.join(__dirname, '../tools/invoice-maker');
+    const invoiceHtml = fs.readFileSync(path.join(invoiceDirectory, 'index.html'), 'utf8');
+    const rendererPath = path.join(invoiceDirectory, 'vendor/html2pdf.bundle.min.js');
+
+    assert.match(invoiceHtml, /src=["']\.\/vendor\/html2pdf\.bundle\.min\.js["']/);
+    assert.ok(fs.statSync(rendererPath).size > 0);
+});
 
 test('calculates line totals, subtotal, percentage discount, and grand total', () => {
     const result = calculateInvoice([

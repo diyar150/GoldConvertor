@@ -39,7 +39,7 @@ GitHub Actions runs the same release check on pushes and pull requests.
 
 ## Publish
 
-Build with `npm ci && npm run build`, then publish the contents of `dist/` to a static web host. For Cloudflare Pages, use the repository root as the root directory, `npm run build` as the build command, and `dist` as the build output directory. `wrangler.jsonc` also sets `dist` as the Pages output directory for Wrangler deployments. Do not publish the repository root directly: the invoice export bundle is copied into `dist/tools/invoice-maker/vendor/` during the build. After deploying, verify that `/tools/invoice-maker/vendor/html2pdf.bundle.min.js` returns JavaScript rather than a 404 or the site's HTML fallback.
+Build with `npm ci && npm run build`, then publish the contents of `dist/` to a static web host. For Cloudflare Pages, use the repository root as the root directory, `npm run build` as the build command, and `dist` as the build output directory. The invoice export bundle is included under `tools/invoice-maker/vendor/` and copied into `dist/`, so the route has the renderer whether the host serves the source tree or the build output. After deploying, verify that `/tools/invoice-maker/vendor/html2pdf.bundle.min.js` returns JavaScript rather than a 404 or the site's HTML fallback.
 
 The app fetches USD gold spot prices from Gold-API, so live pricing needs an internet connection. If the feed is unavailable, the calculator preserves the current value and shows the last successful quote time. Gold weight supports grams and modern Iraqi mithqal (1 mithqal = 5 g); workmanship is calculated per gram.
 
