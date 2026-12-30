@@ -86,6 +86,7 @@
             logoLarge: 'قەبارەی لۆگۆ دەبێت کەمتر لە ١ مێگابایت بێت.',
             storageError: 'زانیارییەکان پاشەکەوت نەکران. بیرگەی وێبگەکەت پڕە یان داخراوە.',
             logoRemoved: 'لۆگۆ سڕایەوە.',
+            exportLibraryMissing: 'کۆدی دروستکردنی فایل بارنەکراوە؛ تکایە دوای چاککردنی بڵاوکردنەوە وێبگەکە نوێ بکەرەوە.',
             pdfDownloaded: 'PDF ـەکە ئامادەیە؛ ئەگەر دابەزینی دەستی پێ نەکرد، لێرە کلیک بکە.',
             imageDownloaded: 'وێنەی پسووڵەکە ئامادەیە؛ ئەگەر دابەزینی دەستی پێ نەکرد، لێرە کلیک بکە.',
             downloadFallback: 'بۆ دابەزاندنی فایل لێرە کلیک بکە.',
@@ -168,6 +169,7 @@
             logoLarge: 'يجب ألا يتجاوز حجم الشعار ١ ميغابايت.',
             storageError: 'تعذر حفظ البيانات. قد تكون مساحة التخزين ممتلئة أو غير متاحة.',
             logoRemoved: 'تمت إزالة الشعار.',
+            exportLibraryMissing: 'مكوّن تصدير الملفات غير متاح. تحقق من نشر ملفات الموقع ثم أعد تحميل الصفحة.',
             pdfDownloaded: 'ملف PDF جاهز. إذا لم يبدأ التنزيل، انقر على الرابط أدناه.',
             imageDownloaded: 'صورة الفاتورة جاهزة. إذا لم يبدأ التنزيل، انقر على الرابط أدناه.',
             downloadFallback: 'انقر هنا لتنزيل الملف.',
@@ -250,6 +252,7 @@
             logoLarge: 'The logo must be smaller than 1 MB.',
             storageError: 'Your details could not be saved. Storage may be full or unavailable.',
             logoRemoved: 'Logo removed.',
+            exportLibraryMissing: 'The export component did not load. Check the deployment assets, then refresh the page.',
             pdfDownloaded: 'PDF is ready. If the download did not start, use the link below.',
             imageDownloaded: 'Invoice image is ready. If the download did not start, use the link below.',
             downloadFallback: 'Click here to download the file.',
@@ -762,6 +765,13 @@
             updatePreview();
         }
 
+        function exportLibraryIsAvailable(copy) {
+            if (typeof root.html2pdf === 'function') return true;
+            console.error('The invoice export bundle is missing.');
+            toast(copy.exportLibraryMissing);
+            return false;
+        }
+
         function canShareInvoiceFile() {
             if (
                 !root.navigator
@@ -782,6 +792,7 @@
 
         async function downloadInvoicePdf() {
             const copy = translations[state.language];
+            if (!exportLibraryIsAvailable(copy)) return;
             if (!getCalculation()) {
                 toast(copy.invalidAmounts);
                 return;
@@ -813,6 +824,7 @@
 
         async function downloadInvoiceImage() {
             const copy = translations[state.language];
+            if (!exportLibraryIsAvailable(copy)) return;
             if (!getCalculation()) {
                 toast(copy.invalidAmounts);
                 return;
