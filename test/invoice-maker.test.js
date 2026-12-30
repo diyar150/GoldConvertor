@@ -17,6 +17,14 @@ test('ships the PDF renderer beside the invoice page for static hosting', () => 
     assert.ok(fs.statSync(rendererPath).size > 0);
 });
 
+test('configures Wrangler to deploy the built static site as Worker assets', () => {
+    const configPath = path.join(__dirname, '../wrangler.jsonc');
+    const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+
+    assert.equal(config.assets.directory, './dist');
+    assert.equal(config.pages_build_output_dir, undefined);
+});
+
 test('calculates line totals, subtotal, percentage discount, and grand total', () => {
     const result = calculateInvoice([
         { name: 'Item one', quantity: 2, unitPrice: 10 },
